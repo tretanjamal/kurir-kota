@@ -30,6 +30,8 @@ window.STR = {
     info: {
       btn: 'Informasi', title: 'Informasi',
       tabs: { goal: 'Tujuan Pembelajaran', how: 'Cara Bermain', route: 'Daftar Rute' },
+      subject: { label: 'Mata Pelajaran', value: 'Bahasa Inggris' },
+      topic: { label: 'Topik', value: 'Directions and Locations (Arah dan Lokasi)' },
       goalDesc: 'Di gim ini, kamu menjadi Kurir Kota. Kamu mengantar paket keliling kota sambil menyimak arahan dalam bahasa Inggris, lalu membantu turis yang tersesat.',
       goalHead: 'Tujuan Pembelajaran',
       goal: 'Murid dapat menyimak dan memahami arahan sederhana dalam bahasa Inggris (<b>go straight, turn left, turn right, stop, next to, opposite, between, near</b>) serta nama tempat umum untuk menentukan rute dan lokasi tujuan, lalu memilih arahan yang tepat untuk orang lain.',
@@ -76,7 +78,7 @@ window.STR = {
       /* satu pengembang per halaman; pindah lewat tombol panah. photo = kunci di ASSETS.list */
       people: [
         {
-          name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', photo: 'dev_foto',
+          name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', ig: 'Instagram: @tretanjamal', photo: 'dev_foto',
           ach: [
             'Narasumber Digitalisasi Pembelajaran Kemendikdasmen',
             'Guru Pejuang Digital',

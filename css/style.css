@@ -270,3 +270,7 @@ body.reduce .lv-card.nope { animation: none; }
 .ab-pages { position: absolute; left: 0; width: 1112px; top: 72px; display: flex; justify-content: center; gap: 12px; }
 .ab-pages i { width: 14px; height: 14px; border-radius: 7px; border: 3px solid var(--ink); box-sizing: border-box; background: #fff; }
 .ab-pages i.on { background: var(--red); }
+/* Informasi > Tujuan: mapel dan topik sebagai label di atas deskripsi */
+.ab-meta { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.ab-chip { background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 4px 16px; font-size: 24px; line-height: 1.25; }
+.ab-chip b { color: #0F6F66; font-weight: 900; }

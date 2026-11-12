@@ -125,7 +125,7 @@
       var S = STR.about.info;
       return UI.aboutShell(S.title, 'info', function (p, area) {
         UI.aboutTabs(p, area, S.tabs, {
-          goal: '<p class="ab-desc">' + S.goalDesc + '</p><section class="ab-card ab-goal"><h3>' + S.goalHead + '</h3><p>' + S.goal + '</p></section>',
+          goal: '<div class="ab-meta">' + [S.subject, S.topic].map(function (m) { return '<span class="ab-chip"><b>' + m.label + ':</b> ' + m.value + '</span>'; }).join('') + '</div><p class="ab-desc">' + S.goalDesc + '</p><section class="ab-card ab-goal"><h3>' + S.goalHead + '</h3><p>' + S.goal + '</p></section>',
           how: UI.numList(S.how),
           route: '<div class="ab-lead">' + S.routeLead + '</div>' + UI.numList(S.routes, STR.levels.names)
         }, [[40, 340], [400, 300], [720, 360]]);
@@ -159,7 +159,7 @@
           var pic = ph && Assets.has(d.photo) ? '<img class="ab-photo" src="' + ASSETS.dir + ph.file + '" alt="' + S.photoAlt(d.name) + '" draggable="false">' : '<div class="ab-photo ab-photo-none" aria-hidden="true">' + d.name.charAt(0) + '</div>';
           area.classList.toggle('ab-solo', !d.ach);
           area.dataset.dev = i; area.setAttribute('aria-label', S.page(i + 1, n));
-          area.innerHTML = '<div class="ab-who">' + pic + '<div class="ab-name-big">' + d.name + '</div><div>' + d.org + '</div>' + (d.email ? '<div class="ab-mail">' + d.email + '</div>' : '') + '<div>' + S.year + '</div></div>' +
+          area.innerHTML = '<div class="ab-who">' + pic + '<div class="ab-name-big">' + d.name + '</div><div>' + d.org + '</div>' + (d.email ? '<div class="ab-mail">' + d.email + '</div>' : '') + (d.ig ? '<div class="ab-mail">' + d.ig + '</div>' : '') + '<div>' + S.year + '</div></div>' +
             (d.ach ? '<section class="ab-card ab-ach"><h3>' + S.achTitle + '</h3><ul class="ab-dots">' + d.ach.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></section>' : '');
           dots.innerHTML = n > 1 ? S.people.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('') : '';
         }
