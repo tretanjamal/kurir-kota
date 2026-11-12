@@ -33,6 +33,7 @@
         var teeth = ''; for (var i = 0; i < 8; i++) teeth += '<rect x="-3.6" y="-18" width="7.2" height="9" rx="2" fill="#fff" stroke="#2B2D42" stroke-width="3" transform="rotate(' + i * 45 + ')"/>';
         return '<svg viewBox="-20 -20 40 40" width="40" height="40">' + teeth + '<circle r="12.5" fill="#fff" stroke="#2B2D42" stroke-width="3.4"/><circle r="5" fill="#8ED6F0" stroke="#2B2D42" stroke-width="3"/></svg>';
       }
+      if (name === 'prev' || name === 'next') return '<svg viewBox="-20 -20 40 40" width="40" height="40"><path d="' + (name === 'prev' ? 'M5 -12 L-7 0 L5 12' : 'M-5 -12 L7 0 L-5 12') + '" fill="none" stroke="#2B2D42" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       /* ikon kecil di depan tulisan tombol: satu ukuran dan gaya agar deret tombol layar judul seragam */
       function lead(body) { return '<svg viewBox="-20 -20 40 40" width="34" height="34" style="margin-right:8px;flex:none">' + body + '</svg>'; }
       var ln = 'stroke="#2B2D42" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"';
@@ -106,41 +107,63 @@
         p.appendChild(Input.button(STR.btn.close, 'red', close, { x: 420, y: 550, w: 280, h: 72, id: 'close' }));
       });
     },
+    /* tab di bawah judul pop-up: tab aktif kuning, lainnya biru. pos = [[x, w], ...] */
+    aboutTabs: function (p, area, labels, html, pos) {
+      var keys = Object.keys(html), tabs = {};
+      area.classList.add('ab-tabbed');
+      function show(k) {
+        area.innerHTML = html[k]; area.dataset.tab = k;
+        keys.forEach(function (x) { tabs[x].classList.toggle('sun', x === k); tabs[x].classList.toggle('sky', x !== k); tabs[x].setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
+      }
+      keys.forEach(function (k, i) {
+        tabs[k] = Input.button(labels[k], 'sky small', function () { show(k); }, { x: pos[i][0], y: 74, w: pos[i][1], h: 64, id: 'tab-' + k });
+        p.appendChild(tabs[k]);
+      });
+      show(keys[0]);
+    },
     info: function () {
       var S = STR.about.info;
       return UI.aboutShell(S.title, 'info', function (p, area) {
-        var keys = ['goal', 'how', 'route'], tabs = {};
-        var html = {
-          goal: '<div class="ab-lead">' + S.goalLead + '</div>' + UI.numList(S.goals),
+        UI.aboutTabs(p, area, S.tabs, {
+          goal: '<p class="ab-desc">' + S.goalDesc + '</p><section class="ab-card ab-goal"><h3>' + S.goalHead + '</h3><p>' + S.goal + '</p></section>',
           how: UI.numList(S.how),
           route: '<div class="ab-lead">' + S.routeLead + '</div>' + UI.numList(S.routes, STR.levels.names)
-        };
-        area.classList.add('ab-tabbed');
-        function show(k) {
-          area.innerHTML = html[k]; area.dataset.tab = k;
-          keys.forEach(function (x) { tabs[x].classList.toggle('sun', x === k); tabs[x].classList.toggle('sky', x !== k); tabs[x].setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
-        }
-        keys.forEach(function (k, i) {
-          tabs[k] = Input.button(S.tabs[k], 'sky small', function () { show(k); }, { x: [40, 400, 720][i], y: 74, w: [340, 300, 360][i], h: 64, id: 'tab-' + k });
-          p.appendChild(tabs[k]);
-        });
-        show('goal');
+        }, [[40, 340], [400, 300], [720, 360]]);
       });
     },
     references: function () {
       var S = STR.about.ref;
       return UI.aboutShell(S.title, 'ref', function (p, area) {
-        area.innerHTML = '<section class="ab-card"><h3>' + S.srcTitle + '</h3><p>' + S.src + '</p></section>' +
-          '<section class="ab-card"><h3>' + S.aiTitle + '</h3><p>' + S.aiLead + '</p><ul class="ab-dots">' + S.ai.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p>' + S.aiEnd + '</p></section>';
+        UI.aboutTabs(p, area, S.tabs, {
+          src: '<section class="ab-card"><h3>' + S.srcTitle + '</h3>' + S.src.map(function (t) { return '<p class="ab-ref">' + t + '</p>'; }).join('') + '</section>',
+          ai: '<section class="ab-card"><h3>' + S.aiTitle + '</h3><p>' + S.aiLead + '</p><ul class="ab-dots">' + S.ai.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><p>' + S.aiEnd + '</p></section>'
+        }, [[40, 510], [570, 510]]);
       });
     },
     developer: function () {
       var S = STR.about.dev;
+      /* satu pengembang per halaman; tombol panah di kiri-kanan Tutup berpindah (berputar) antarpengembang */
       return UI.aboutShell(S.title, 'dev', function (p, area) {
-        var pic = Assets.has('dev_foto') ? '<img class="ab-photo" src="' + ASSETS.dir + ASSETS.list.dev_foto.file + '" alt="' + S.photoAlt + '">' : '<div class="ab-photo ab-photo-none" aria-hidden="true">' + S.name.charAt(0) + '</div>';
+        var n = S.people.length, i = 0;
         area.classList.add('ab-dev');
-        area.innerHTML = '<div class="ab-who">' + pic + '<div class="ab-name-big">' + S.name + '</div><div>' + S.org + '</div><div class="ab-mail">' + S.email + '</div><div>' + S.year + '</div></div>' +
-          '<section class="ab-card ab-ach"><h3>' + S.achTitle + '</h3><ul class="ab-dots">' + S.ach.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></section>';
+        var dots = U.h('div', 'ab-pages'); dots.setAttribute('aria-hidden', 'true'); p.appendChild(dots);
+        if (n > 1) {
+          [['prev', -1, 300], ['next', 1, 724]].forEach(function (a) {
+            var b = Input.button(UI.icon(a[0]), 'sky small', function () { show(i + a[1]); }, { x: a[2], y: 550, w: 96, h: 72, id: 'dev-' + a[0], aria: S[a[0]] });
+            b.style.padding = '0'; p.appendChild(b);
+          });
+        }
+        function show(k) {
+          i = (k + n) % n;
+          var d = S.people[i], ph = d.photo && ASSETS.list[d.photo];
+          var pic = ph && Assets.has(d.photo) ? '<img class="ab-photo" src="' + ASSETS.dir + ph.file + '" alt="' + S.photoAlt(d.name) + '" draggable="false">' : '<div class="ab-photo ab-photo-none" aria-hidden="true">' + d.name.charAt(0) + '</div>';
+          area.classList.toggle('ab-solo', !d.ach);
+          area.dataset.dev = i; area.setAttribute('aria-label', S.page(i + 1, n));
+          area.innerHTML = '<div class="ab-who">' + pic + '<div class="ab-name-big">' + d.name + '</div><div>' + d.org + '</div>' + (d.email ? '<div class="ab-mail">' + d.email + '</div>' : '') + '<div>' + S.year + '</div></div>' +
+            (d.ach ? '<section class="ab-card ab-ach"><h3>' + S.achTitle + '</h3><ul class="ab-dots">' + d.ach.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></section>' : '');
+          dots.innerHTML = n > 1 ? S.people.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('') : '';
+        }
+        show(0);
       });
     },
     svgLayer: function (parent, cls) {

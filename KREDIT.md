@@ -1,9 +1,11 @@
 # Kredit: Kurir Kota: Petualangan Arah Bahasa Inggris (ID 221)
 
-**Kreator:** Jamaluddin, UPTD SMPN 2 Robatal. Tahun pembuatan 2026. Foto di pop-up Pengembang (`assets/img/dev_foto.webp`) disediakan kreator.
+**Kreator:** Jamaluddin, UPTD SMPN 2 Robatal. Tahun pembuatan 2026. **Pengembang kedua:** Sri Anita, Guru UPTD SDN Dharma Tanjung 1. Foto di pop-up Pengembang (`assets/img/dev_foto.webp`, `assets/img/dev_foto2.webp`) disediakan kreator.
 
 ## Sumber materi
-Emilia, E., Wijayanti, M.A., dkk. (2025). Panduan Mata Pelajaran Bahasa Inggris. Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.
+Badan Standar, Kurikulum, dan Asesmen Pendidikan. (2025). Keputusan Kepala BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran. Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.
+
+Emilia, E., Wijayanti, M.A., dkk. (2025). Panduan Mata Pelajaran Bahasa Inggris Fase B-F dan Fase F Tingkat Lanjut. Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.
 
 ## Penggunaan kecerdasan artifisial
 Gambar: ChatGPT (OpenAI). Musik latar: Suno. Kode program dan draf teks: Claude (Anthropic). Rincian gambar dan musik ada di bawah. Keterangan yang sama tampil di pop-up Referensi.

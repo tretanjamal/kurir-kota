@@ -6,6 +6,7 @@ window.ASSETS = {
   dir: 'assets/img/',
   list: {
     dev_foto: { file: 'dev_foto.webp', w: 360, h: 360 },   // foto pengembang di pop-up Pengembang (tools/proses-foto.js)
+    dev_foto2: { file: 'dev_foto2.webp', w: 360, h: 360 },   // foto pengembang kedua
     bg_title: { file: 'bg_title.webp', w: 1280, h: 720 },
     bg_menu: { file: 'bg_menu.webp', w: 1280, h: 720 },
     place_bank: { file: 'place_bank.webp', w: 754, h: 517 },

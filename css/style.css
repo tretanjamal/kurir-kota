@@ -259,3 +259,14 @@ body.reduce .lv-card.nope { animation: none; }
 .k-diagram { left: 24px; top: 134px; width: 332px; height: 152px; display: none; padding: 10px; z-index: 7; pointer-events: none; }
 .k-banner { left: 390px; top: 230px; width: 500px; height: 130px; z-index: 12; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; color: #EF5B4B; text-shadow: 0 3px 0 #2B2D42; }
 .k-coach { left: 0; top: 0; z-index: 12; pointer-events: none; padding: 8px 22px; font-size: 30px; line-height: 1.15; font-weight: 900; text-align: center; max-width: 380px; width: max-content; opacity: 0; white-space: normal; }
+/* Informasi > Tujuan: deskripsi singkat lalu satu kalimat tujuan */
+.ab-desc { margin: 0; font-size: 26px; line-height: 1.3; }
+.ab-goal p { font-size: 26px; line-height: 1.35; }
+/* Referensi: daftar pustaka gaya APA dengan indentasi gantung */
+.ab-card p.ab-ref { padding-left: 32px; text-indent: -32px; margin-bottom: 8px; }
+/* Pengembang: satu orang per halaman, titik halaman di bawah judul, panah di kiri-kanan Tutup */
+.ab-area.ab-dev { top: 96px; height: 442px; }
+.ab-area.ab-dev.ab-solo { justify-content: center; }
+.ab-pages { position: absolute; left: 0; width: 1112px; top: 72px; display: flex; justify-content: center; gap: 12px; }
+.ab-pages i { width: 14px; height: 14px; border-radius: 7px; border: 3px solid var(--ink); box-sizing: border-box; background: #fff; }
+.ab-pages i.on { background: var(--red); }

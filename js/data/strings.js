@@ -30,14 +30,9 @@ window.STR = {
     info: {
       btn: 'Informasi', title: 'Informasi',
       tabs: { goal: 'Tujuan Pembelajaran', how: 'Cara Bermain', route: 'Daftar Rute' },
-      goalLead: 'Setelah menjadi Kurir Kota, kamu dapat:',
-      goals: [
-        'Menyimak dan memahami arahan: <b>go straight, turn left, turn right, stop</b>.',
-        'Mengenali nama tempat umum: <b>bank, hospital, market, library, school, park, post office, bus station</b>.',
-        'Menemukan lokasi dengan kata posisi: <b>next to, opposite, between, near</b>.',
-        'Memahami kata lalu lintas: <b>traffic lights, stop, wait, go, zebra cross</b>.',
-        'Memilih arahan yang tepat untuk membantu orang lain.'
-      ],
+      goalDesc: 'Di gim ini, kamu menjadi Kurir Kota. Kamu mengantar paket keliling kota sambil menyimak arahan dalam bahasa Inggris, lalu membantu turis yang tersesat.',
+      goalHead: 'Tujuan Pembelajaran',
+      goal: 'Murid dapat menyimak dan memahami arahan sederhana dalam bahasa Inggris (<b>go straight, turn left, turn right, stop, next to, opposite, between, near</b>) serta nama tempat umum untuk menentukan rute dan lokasi tujuan, lalu memilih arahan yang tepat untuk orang lain.',
       how: [
         'Telepon berdering: <b>dengarkan arahannya</b>. Ketuk <b>Ulang</b> atau <b>Pelan</b> untuk mendengar lagi.',
         'Di tiap simpang, ketuk <b>Turn left</b>, <b>Go straight</b>, <b>Turn right</b>, atau <b>Stop</b>.',
@@ -57,8 +52,12 @@ window.STR = {
     },
     ref: {
       btn: 'Referensi', title: 'Referensi',
+      tabs: { src: 'Sumber Materi', ai: 'Penggunaan AI' },
       srcTitle: 'Sumber Materi',
-      src: 'Emilia, E., Wijayanti, M.A., dkk. (2025). <i>Panduan Mata Pelajaran Bahasa Inggris</i>. Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.',
+      src: [
+        'Badan Standar, Kurikulum, dan Asesmen Pendidikan. (2025). <i>Keputusan Kepala BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran</i>. Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.',
+        'Emilia, E., Wijayanti, M.A., dkk. (2025). <i>Panduan Mata Pelajaran Bahasa Inggris Fase B-F dan Fase F Tingkat Lanjut</i>. Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.'
+      ],
       aiTitle: 'Keterangan Penggunaan Kecerdasan Artifisial',
       aiLead: 'Gim ini dibuat dengan bantuan kecerdasan artifisial (AI):',
       ai: [
@@ -70,15 +69,23 @@ window.STR = {
     },
     dev: {
       btn: 'Pengembang', title: 'Pengembang',
-      name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', year: 'Tahun pembuatan: 2026',
-      photoAlt: 'Foto Jamaluddin',
-      achTitle: 'Prestasi dan Pengalaman',
-      ach: [
-        'Narasumber Digitalisasi Pembelajaran Kemendikdasmen',
-        'Guru Pejuang Digital',
-        'Juara 1 Lomba Inovasi Guru SMP Kabupaten Sampang 2026',
-        'Juara 1 Guru Inspiratif SMP Kabupaten Sampang 2026',
-        'Komunitas Belajar Terbaik BLPT Kemendikdasmen 2024'
+      year: 'Tahun pembuatan: 2026', achTitle: 'Prestasi dan Pengalaman',
+      prev: 'Pengembang sebelumnya', next: 'Pengembang berikutnya',
+      page: function (n, total) { return 'Pengembang ' + n + ' dari ' + total; },
+      photoAlt: function (name) { return 'Foto ' + name; },
+      /* satu pengembang per halaman; pindah lewat tombol panah. photo = kunci di ASSETS.list */
+      people: [
+        {
+          name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', photo: 'dev_foto',
+          ach: [
+            'Narasumber Digitalisasi Pembelajaran Kemendikdasmen',
+            'Guru Pejuang Digital',
+            'Juara 1 Lomba Inovasi Guru SMP Kabupaten Sampang 2026',
+            'Juara 1 Guru Inspiratif SMP Kabupaten Sampang 2026',
+            'Komunitas Belajar Terbaik BLPT Kemendikdasmen 2024'
+          ]
+        },
+        { name: 'Sri Anita', org: 'Guru UPTD SDN Dharma Tanjung 1', photo: 'dev_foto2' }
       ]
     }
   },
