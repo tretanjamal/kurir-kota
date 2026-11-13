@@ -159,7 +159,7 @@
           var pic = ph && Assets.has(d.photo) ? '<img class="ab-photo" src="' + ASSETS.dir + ph.file + '" alt="' + S.photoAlt(d.name) + '" draggable="false">' : '<div class="ab-photo ab-photo-none" aria-hidden="true">' + d.name.charAt(0) + '</div>';
           area.classList.toggle('ab-solo', !d.ach);
           area.dataset.dev = i; area.setAttribute('aria-label', S.page(i + 1, n));
-          area.innerHTML = '<div class="ab-who">' + pic + '<div class="ab-name-big">' + d.name + '</div><div>' + d.org + '</div>' + (d.email ? '<div class="ab-mail">' + d.email + '</div>' : '') + (d.ig ? '<div class="ab-mail">' + d.ig + '</div>' : '') + '<div>' + S.year + '</div></div>' +
+          area.innerHTML = '<div class="ab-who">' + pic + '<div class="ab-name-big">' + d.name + '</div><div>' + d.org + '</div>' + (d.email ? '<div class="ab-mail">' + d.email + '</div>' : '') + (d.ig ? '<div class="ab-mail ab-ig">' + (Assets.has('ikon_ig') ? '<img src="' + ASSETS.dir + ASSETS.list.ikon_ig.file + '" alt="' + S.igLabel + '" width="30" height="30" draggable="false">' : S.igLabel + ': ') + d.ig + '</div>' : '') + '<div>' + S.year + '</div></div>' +
             (d.ach ? '<section class="ab-card ab-ach"><h3>' + S.achTitle + '</h3><ul class="ab-dots">' + d.ach.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></section>' : '');
           dots.innerHTML = n > 1 ? S.people.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('') : '';
         }

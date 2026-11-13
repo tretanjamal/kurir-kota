@@ -71,14 +71,14 @@ window.STR = {
     },
     dev: {
       btn: 'Pengembang', title: 'Pengembang',
-      year: 'Tahun pembuatan: 2026', achTitle: 'Prestasi dan Pengalaman',
+      year: 'Tahun pembuatan: 2026', achTitle: 'Prestasi dan Pengalaman', igLabel: 'Instagram',
       prev: 'Pengembang sebelumnya', next: 'Pengembang berikutnya',
       page: function (n, total) { return 'Pengembang ' + n + ' dari ' + total; },
       photoAlt: function (name) { return 'Foto ' + name; },
       /* satu pengembang per halaman; pindah lewat tombol panah. photo = kunci di ASSETS.list */
       people: [
         {
-          name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', ig: 'Instagram: @tretanjamal', photo: 'dev_foto',
+          name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', ig: 'tretanjamal', photo: 'dev_foto',
           ach: [
             'Narasumber Digitalisasi Pembelajaran Kemendikdasmen',
             'Guru Pejuang Digital',

@@ -1,6 +1,6 @@
 # Kredit: Kurir Kota: Petualangan Arah Bahasa Inggris (ID 221)
 
-**Kreator:** Jamaluddin, UPTD SMPN 2 Robatal. Tahun pembuatan 2026. **Pengembang kedua:** Sri Anita, Guru UPTD SDN Dharma Tanjung 1. Foto di pop-up Pengembang (`assets/img/dev_foto.webp`, `assets/img/dev_foto2.webp`) disediakan kreator.
+**Kreator:** Jamaluddin, UPTD SMPN 2 Robatal. Tahun pembuatan 2026. **Pengembang kedua:** Sri Anita, Guru UPTD SDN Dharma Tanjung 1. Foto di pop-up Pengembang (`assets/img/dev_foto.webp`, `assets/img/dev_foto2.webp`) disediakan kreator. Logo Instagram (`assets/img/ikon_ig.webp`, dari berkas yang disediakan kreator) adalah merek dagang Meta Platforms, Inc., dipakai hanya untuk menandai nama akun pengembang.
 
 ## Sumber materi
 Badan Standar, Kurikulum, dan Asesmen Pendidikan. (2025). Keputusan Kepala BSKAP Nomor 046/H/KR/2025 tentang Capaian Pembelajaran. Kementerian Pendidikan Dasar dan Menengah Republik Indonesia.
