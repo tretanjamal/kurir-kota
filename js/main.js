@@ -1,7 +1,6 @@
 /* Boot */
 (function () {
   Save.load();
-  document.getElementById('rotate-text').textContent = STR.portrait;
   document.getElementById('cover').style.opacity = 1;
   UI.applySettings();
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !Save.data.settings.reduce) {

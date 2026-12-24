@@ -47,7 +47,7 @@
     var k = e.key;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(k) < 0) return;
     var scope = document.querySelector('.overlay .btn') ? document.querySelector('.overlay') : document.getElementById('scene-root');
-    var list = Array.prototype.filter.call(scope.querySelectorAll('.btn'), function (b) { return !b.disabled && b.offsetParent !== null; });
+    var list = Array.prototype.filter.call(scope.querySelectorAll('.btn, .lot'), function (b) { return !b.disabled && b.offsetParent !== null; });
     if (!list.length) return;
     var cur = list.indexOf(document.activeElement);
     var dir = (k === 'ArrowLeft' || k === 'ArrowUp') ? -1 : 1;

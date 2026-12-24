@@ -3,7 +3,8 @@
 (function () {
   var C = Art.C, P = {};
   var NS = 'http://www.w3.org/2000/svg';
-  var D = 480, JX = 640, JY = 380, CX = 640, CY = 500, BASE = 296;
+  var CX = 640, CY = 500, BASE = 296;
+  var PBASE = 268;   // dasar bangunan bernama: sedikit lebih jauh dari jalan agar labelnya berada di trotoar, tidak tertimpa kurir atau mobil
   var PLAN1 = [{ fixed: ['straight', 'stop'] }, { n: 3, must: ['left'] }, { n: 4, must: ['left', 'right'] }];
   var PLAN2 = [{ kind: 'A', min: 2, max: 3 }, { kind: 'A', min: 3, max: 5 }, { kind: 'B', lights: true }, { kind: 'C' }];   // misi 3 selalu memakai landmark lampu lalu lintas
   var S = null, rnd = null, MAP = null, H = null;
@@ -52,15 +53,18 @@
     return { key: key, mirror: !m.mirror, th: th, g: houseLayout(side, key, !m.mirror, th, true) };
   }
   /* kiri-kanan blok depan: posisi dan pintu bangunan utama */
-  function slotX(side, w) { return side === 'L' ? 480 - w : 770; }
+  function placeSlot(side, kind) {
+    var pl = Art.place(kind), k = Math.min(1, 132 / (pl.top || pl.h)), w = pl.w * k;   // bangunan tinggi (hospital) dikecilkan agar atapnya tidak terpotong bilah atas
+    return { svg: pl.svg, k: k, w: w, x: side === 'L' ? 480 - w : 770 };
+  }
   function blockSVG(b, side, base, isCust) {
     var exists = Nav.blockExists(MAP, b), kind = exists ? MAP.blocks[b.bj][b.bi] : 'tree';
     var seed = (b.bi * 7 + b.bj * 13 + 3) % 5, s = '';
     var xMain = side === 'L' ? 340 : 770, xFar = side === 'L' ? 110 : 1030;
     var img = Assets.has('house_h1') && Assets.has('house_h2') && Assets.has('house_h3') && Assets.has('house_h4');
     if (Route.PLACES.indexOf(kind) >= 0) {
-      var pl = Art.place(kind), x = slotX(side, pl.w);
-      s += '<g transform="translate(' + x + ',' + base + ')">' + pl.svg + '</g>' + Art.label(Route.NAME[kind], x + pl.w / 2, base + 24);
+      var pl = placeSlot(side, kind);
+      s += '<g transform="translate(' + pl.x + ',' + PBASE + ') scale(' + pl.k.toFixed(3) + ')">' + pl.svg + '</g>' + Art.label(Route.NAME[kind], pl.x + pl.w / 2, PBASE + 16);
       s += Art.tree(xFar + 40, base, 1, true) + Art.bush(xFar + 100, base) + (seed % 2 ? '' : Art.flowers(xFar + 66, base + 5, 1));
       return s;
     }
@@ -89,14 +93,15 @@
       else s += Art.tree(xFar + 40, base, 1, true) + Art.bush(xFar + 100, base) + (seed % 2 ? '' : Art.flowers(xFar + 66, base + 5, 1));
     } else s += Art.tree(xFar + 40, base, 1.1, true) + Art.tree(xFar + 110, base - 6, .9, true);
     return s;
-  }  function mkScene(node, h, cust, atStart) {
+  }
+  function mkScene(node, h, cust, atStart) {
     var has = {   // atStart: awal misi di tepi peta tetap punya jalan di belakang kurir (kurir tidak berdiri di rumput)
       f: Nav.inBounds(MAP, Nav.step(node, h)), l: Nav.inBounds(MAP, Nav.step(node, Nav.leftOf(h))),
       r: Nav.inBounds(MAP, Nav.step(node, Nav.rightOf(h))), b: atStart || Nav.inBounds(MAP, Nav.step(node, (h + 2) % 4))
     };
     var g = document.createElementNS(NS, 'g'), back = document.createElementNS(NS, 'g');
     var lit = Route.isLight(MAP, node);
-    var s = roadSVG(has, lit);
+    var s = '<rect x="0" y="130" width="1280" height="480" fill="#8FD07C"/>' + roadSVG(has, lit);   // alas rumput: adegan baru memudar masuk menutupi yang lama
     ['FL', 'FR'].forEach(function (w) {
       var b = Nav.relCorner(node, h, w);
       s += blockSVG(b, w[1], BASE, cust && cust.bi === b.bi && cust.bj === b.bj);
@@ -187,7 +192,6 @@
     await Tween.to(off, { y: 0 }, 380, Ease.easeInOutCubic, function () { placeCourier(off.x, off.y); });
     S.state = 'await';
   }
-  function setOff(sc, y) { sc.g.setAttribute('transform', 'translate(0,' + y + ')'); }
   var LANE = -37;   // lalu lintas Indonesia: kurir di lajur kiri jalan (separuh kiri jalan tegak x 565-640)
   function placeCourier(x, y) {   // S.crK: skala kurir (mengecil saat menjauh ke depan rumah), jangkar di titik pijak roda
     var k = S.crK || 1;
@@ -248,15 +252,15 @@
     S.custG.innerHTML = ''; S.pkgG.innerHTML = ''; S.worldG.innerHTML = '';
     var d = cur();
     S.cur = mkScene(d.node, d.heading, S.mission.customer, true);
-    S.worldG.appendChild(S.cur.g); setOff(S.cur, 0);
-    S.crK = 1; S.parked = null;
+    S.worldG.appendChild(S.cur.g);
+    S.crK = 1; S.parked = null; S.cwrap.setAttribute('opacity', 1);
     setCourier('back', 'happy'); riding(false); placeCourier(0, 0);
     S.badges.style.display = 'block'; S.state = 'busy';
     await announce(true);
   }
   async function announce(ring) {
     var d = cur(), m = S.mission;
-    S.wrongStep = 0; S.hintShown = false; S.idle = 0; S.expected = d.expected;
+    S.wrongStep = 0; S.helped = false; S.hintShown = false; S.idle = 0; S.expected = d.expected;
     if (m.mode === 'perNode') H.setSub([pickSentence(d.expected)]);
     else if (ring) H.setSub(m.sentences);
     else if (H.active !== d.instr) { H.setActive(d.instr); Aud.sfx('pop'); }
@@ -281,22 +285,23 @@
   function skillsAt(d, ins, success) {
     if (!ins) return [d.expected];
     if (d.atLandmark) return [d.atLandmark, d.expected];
-    if (ins.at) return success ? [] : [ins.at];
+    if (ins.at) return success && !S.wrongStep ? [] : [ins.at];   // lurus menuju tempat: dicatat hanya bila tadi salah, agar "benar langsung" dan jumlahnya cocok
     return [d.expected];
   }
   function bump(id, key) { var r = S.run[id] || (S.run[id] = { first: 0, ok: 0, wrong: 0 }); r[key]++; return r; }
+  /* [kalimat inti, ekor]; pada salah ke-3 ekornya diganti kalimat jawaban */
   function wrongHint(chosen, d, ins) {
     var LR = (chosen === 'left' && d.expected === 'right') || (chosen === 'right' && d.expected === 'left');
-    if (LR) return STR.coach.lrSwap;
+    if (LR) return [STR.coach.lrSwap, STR.coach.lrLook];
     if (ins && ins.at) {
-      if (d.atLandmark) return STR.coach.here(placeIdn(ins.at), d.expected === 'left' ? STR.coach.actTurnLeft : d.expected === 'right' ? STR.coach.actTurnRight : STR.coach.actStop);
-      return STR.coach.notYet(placeIdn(ins.at));
+      if (d.atLandmark) return [STR.coach.here(placeIdn(ins.at), d.expected === 'left' ? STR.coach.actTurnLeft : d.expected === 'right' ? STR.coach.actTurnRight : STR.coach.actStop)];
+      return [STR.coach.notYet(placeIdn(ins.at))];
     }
-    if (chosen === 'stop') return STR.coach.tooEarly;
-    if (d.expected === 'stop') return STR.coach.needStop;
-    if (d.expected === 'straight') return STR.coach.notStraight;
-    if (chosen === 'straight') return STR.coach.turnNotStraight;
-    return STR.coach.wrongTurn;
+    if (chosen === 'stop') return [STR.coach.tooEarly, STR.coach.follow];
+    if (d.expected === 'stop') return [STR.coach.needStop];
+    if (d.expected === 'straight') return [STR.coach.notStraight, STR.coach.listen];
+    if (chosen === 'straight') return [STR.coach.turnNotStraight, STR.coach.listen];
+    return [STR.coach.wrongTurn];
   }
 
   async function choose(cmd) {
@@ -309,7 +314,7 @@
   async function correct(d) {
     S.state = 'busy';
     Voice.stop(); H.onWord(999); H.hideCoach(); H.diagram(null); H.hl(null);
-    var ins = curIns(), first = S.wrongStep === 0;
+    var ins = curIns(), first = S.wrongStep === 0 && !S.helped;
     if (S.cur.light && S.cur.armed) {   // lewat simpang berlampu saat hijau
       S.cur.armed = false;
       if (d.expected !== 'stop') { Save.record('tl_go', true); var rg = bump('tl_go', 'ok'); rg.first++; }
@@ -340,11 +345,11 @@
     await Tween.to(off, { x: dx, y: dy }, 260, Ease.easeInOutCubic, function () { placeCourier(off.x, off.y); });
     riding(false);
     setCourier('front', 'confused'); placeCourier(off.x, off.y);
-    H.showCoach(wrongHint(cmd, d, ins) + (tier === 3 ? ' ' + STR.coach.showAnswer : ''), false, 'think');
+    var wh = wrongHint(cmd, d, ins); H.showCoach(wh[0], false, 'think', tier === 3 ? STR.coach.showAnswer : tier === 2 && ins && ins.at ? (d.atLandmark ? STR.coach.listen : STR.coach.forgotPlace) : wh[1]);
     await Tween.to(off, { x: 0, y: 0 }, 380, Ease.easeInOutCubic, function () { placeCourier(off.x, off.y); });
     S.state = 'await';
     if (tier >= 2) {
-      if (ins && ins.at) { H.hl(Route.NAME[ins.at].split(' ')); H.glow(null); H.kata.classList.add('glow'); H.showCoach(STR.coach.forgotPlace, false, 'think'); }
+      if (ins && ins.at) { H.hl(Route.NAME[ins.at].split(' ')); H.glow(null); H.kata.classList.add('glow'); }
       else H.hl([d.expected === 'stop' ? 'stop' : d.expected === 'straight' ? 'straight' : d.expected]);
       if (d.expected === 'left' || d.expected === 'right') S.badges.querySelector('.hbadge.' + (d.expected === 'left' ? 'L' : 'R')).classList.add('blink');
     }
@@ -355,43 +360,56 @@
     await H.speak(tier >= 2 ? 0.75 : 0.9);   // koreksi langsung: arahan diputar ulang dengan karaoke
   }
 
+  /* Kamera dan jalan DIAM; yang bergerak kurirnya: maju, menikung mengikuti seperempat lingkaran, lalu menyusur jalan datar.
+     o: {tx, ty} = geseran akhir dari posisi menunggu, r = jari-jari tikungan, ms, ease, k1 = skala akhir, fade = memudar menjelang akhir. tx 0 = lurus. */
+  function rideTo(o) {
+    var dir = o.tx < 0 ? -1 : 1, turn = !!o.tx, r = turn ? o.r : 0;
+    var a = -o.ty - r, b = r * Math.PI / 2, len = a + b + (turn ? Math.abs(o.tx) - r : 0);
+    return Tween.run(o.ms, function (e) {
+      var d = e * len, x = 0, y = -d;
+      S.crDir = 0;
+      if (turn && d > a) {
+        var q = Math.min(1, (d - a) / b) * Math.PI / 2;
+        x = dir * r * (1 - Math.cos(q)); y = -a - r * Math.sin(q);
+        S.crDir = q < 0.4 ? 0 : q < 1.17 ? (dir < 0 ? 7 : 1) : (dir < 0 ? 6 : 2);
+        if (d > a + b) x = dir * (r + d - a - b);
+      }
+      S.crK = 1 + ((o.k1 || 1) - 1) * e;
+      if (o.fade) S.cwrap.setAttribute('opacity', Math.min(1, (1 - e) * 4).toFixed(2));
+      placeCourier(x, y);
+    }, o.ease || Ease.easeInOutCubic);
+  }
+  function hideCars(list) { return Tween.value(1, 0, 240, Ease.easeOutQuad, function (v) { for (var i = 0; i < list.length; i++) list[i].style.opacity = v; }); }
+  var FOOT_L = 446, FOOT_R = 372;   // titik roda di jalan datar: ke kiri lajur bawah, ke kanan lajur atas (lajur kiri menurut arah jalan)
+  /* pindah simpang: kurir keluar lewat jalan yang dipilih, pemandangan berganti (memudar di tempat), lalu kurir masuk dari bawah menghadap ke depan */
   async function advance(d) {
     S.state = 'busy';
-    var nx = S.mission.decisions[S.k + 1];
+    var nx = S.mission.decisions[S.k + 1], cur0 = S.cur, nxt = mkScene(nx.node, nx.heading, S.mission.customer), cmd = d.expected;
+    S.badges.style.display = 'none';
+    /* simpang berlampu: mobil silang yang menunggu di garis tetap terlihat; yang masih di tengah simpang dan mobil dari depan disingkirkan */
+    hideCars(cur0.light ? cur0.cars.filter(function (c) { return c.k === 'v' || (c.k === 'e' ? c.p > 456 : c.p < 824); }).map(function (c) { return c.el; }) : cur0.g.querySelectorAll('.drive,.driveL,.vdrive'));
     riding(true); Aud.sfx('chain');
-    var cur0 = S.cur, nxt = mkScene(nx.node, nx.heading, S.mission.customer), s0 = 0;
-    cur0.back.setAttribute('opacity', 0);
-    if (d.expected !== 'straight') {
-      await Tween.value(0, 120, 320, Ease.easeInOutCubic, function (v) { setOff(cur0, v); });
-      var after = mkScene(d.node, nx.heading, S.mission.customer);
-      after.back.setAttribute('opacity', 0);
-      setOff(after, 120); after.g.setAttribute('opacity', 0); S.worldG.appendChild(after.g);
-      var ang = d.expected === 'left' ? 90 : -90;
-      Aud.sfx('whoosh');
-      var dg = d.expected === 'left' ? 7 : 1;   // diagonal NW/NE di tengah belokan agar putaran mulus
-      await Tween.run(440, function (e) {
-        S.crDir = e > 0.12 && e < 0.88 ? dg : 0;
-        cur0.g.setAttribute('transform', 'translate(0,120) rotate(' + (ang * e) + ' ' + JX + ' ' + JY + ')');
-        cur0.g.setAttribute('opacity', 1 - Math.min(1, e * 1.6));
-        after.g.setAttribute('opacity', Math.max(0, (e - 0.35) / 0.65));
-      }, Ease.easeInOutCubic);
-      cur0.g.remove(); cur0 = after; cur0.g.setAttribute('opacity', 1); s0 = 120; S.crDir = 0;
+    if (cmd === 'straight') await rideTo({ tx: 0, ty: 222 - (CY + FOOT), ms: 1000, ease: Ease.easeInOutCubic, k1: 0.62, fade: true });
+    else {
+      var left = cmd === 'left';
+      await rideTo({ tx: (left ? -70 : 1350) - (CX + LANE), ty: (left ? FOOT_L : FOOT_R) - (CY + FOOT), r: 58, ms: 1250, ease: Ease.easeInQuad, k1: 0.94 });
     }
-    nxt.back.setAttribute('opacity', 0);
-    S.worldG.appendChild(nxt.g); setOff(nxt, s0 - D);
-    await Tween.run(1100 * (D - s0) / D, function (e) { var v = s0 + (D - s0) * e; setOff(cur0, v); setOff(nxt, v - D); }, Ease.easeInOutCubic);
-    cur0.g.remove(); setOff(nxt, 0);
-    S.cur = nxt; S.k++;
+    S.crDir = 0; S.crK = 1; S.cwrap.setAttribute('opacity', 1); placeCourier(0, 150);   // di bawah tepi jalan (terpotong wclip)
+    Aud.sfx('whoosh');
+    nxt.g.setAttribute('opacity', 0); S.worldG.appendChild(nxt.g);
+    await Tween.run(280, function (e) { nxt.g.setAttribute('opacity', e); }, Ease.easeInOutCubic);
+    cur0.g.remove(); S.cur = nxt; S.k++;
+    await Tween.value(150, 0, 480, Ease.easeOutCubic, function (v) { placeCourier(0, v); });
     riding(false);
-    Tween.value(0, 1, 300, Ease.easeOutQuad, function (v) { nxt.back.setAttribute('opacity', v); });
+    S.badges.style.display = 'block';
     await announce(false);
   }
 
   function customerSpot() {
     var m = S.mission;
     if (m.mode === 'chain') {
-      var pl = Art.place(m.dest.place);
-      return { side: m.dest.side, x: slotX(m.dest.side, pl.w) + pl.w / 2 };
+      var pl = placeSlot(m.dest.side, m.dest.place);
+      return { side: m.dest.side, x: pl.x + pl.w / 2, y: PBASE };
     }
     var c = m.customer;
     if (Assets.has('house_h1') && Assets.has('house_h2') && Assets.has('house_h3') && Assets.has('house_h4')) {   // pintu dari gambar rumah tujuan
@@ -399,35 +417,33 @@
     }
     return { side: c.side, x: (c.side === 'L' ? 340 : 770) + 70 };
   }
-  /* pintu menghadap jalan datar: kurir lurus masuk simpang, serong, lalu menyusur jalan sampai tepat di depan pintu. Kendaraan memudar agar tidak menembus kurir. */
+  /* pintu menghadap jalan datar: kurir lurus masuk simpang, menikung, lalu menyusur jalan sampai tepat di depan pintu. Kendaraan memudar agar tidak menembus kurir. */
   var PARK_K = 0.8, PARK_MS = 1200;
   async function parkAt(spot) {
     var dir = spot.side === 'L' ? -1 : 1, gap = spot.h ? 36 : 72, foot = spot.h ? 384 : 394;   // rumah: mengapit pintu; tempat bernama: label di tengah tetap terlihat
-    var tx = spot.x - dir * gap - (CX + LANE), ty = foot - (CY + FOOT), diag = 60, cars = S.cur.g.querySelectorAll('.drive,.driveL,.vdrive,.lc');
-    Tween.value(1, 0, 240, Ease.easeOutQuad, function (v) { for (var i = 0; i < cars.length; i++) cars[i].style.opacity = v; });
+    var tx = spot.x - dir * gap - (CX + LANE), ty = foot - (CY + FOOT);
+    hideCars(S.cur.g.querySelectorAll('.drive,.driveL,.vdrive,.lc'));
     setCourier('back', 'happy'); riding(true); Aud.sfx('chain');
-    var a = -ty - diag, b = diag * Math.SQRT2, c = Math.abs(tx) - diag, len = a + b + c;
-    await Tween.run(PARK_MS, function (e) {
-      var d = e * len, x, y;
-      if (d <= a) { x = 0; y = -d; S.crDir = 0; }
-      else if (d <= a + b) { var q = (d - a) / b; x = dir * diag * q; y = -a - diag * q; S.crDir = dir < 0 ? 7 : 1; }
-      else { x = dir * (diag + d - a - b); y = ty; S.crDir = dir < 0 ? 6 : 2; }
-      S.crK = 1 + (PARK_K - 1) * e;
-      placeCourier(x, y);
-    }, Ease.easeInOutCubic);
+    await rideTo({ tx: tx, ty: ty, r: 60, ms: PARK_MS, k1: PARK_K });
     S.crK = PARK_K; placeCourier(tx, ty); riding(false);
     S.parked = { courier: { x: CX + LANE + tx, y: foot }, door: { x: spot.x, y: spot.y || BASE }, cust: { x: spot.x + dir * gap, y: 354 } };
     return S.parked;
   }
+  /* kotak label tempat di simpang ini (koordinat kanvas), agar ucapan pelanggan tidak menutupinya */
+  function labelRects() {
+    var g = S.cur.g, m0 = g.getCTM();
+    return Array.prototype.map.call(g.querySelectorAll('.plabel'), function (e) { var b = e.getBBox(), m = m0.inverse().multiply(e.getCTM()); return { x: b.x * m.a + m.e, y: b.y * m.d + m.f, w: b.width * m.a, h: b.height * m.d }; });
+  }
   async function deliver() {
     var spot = customerSpot();
     S.badges.style.display = 'none';
+    if (S.cur.light) S.cur.light.querySelector('.tl-word').style.display = 'none';   // papan STOP/WAIT/GO tidak menimpa kurir saat serah terima
     var pk = await parkAt(spot), h = CRH * PARK_K;
     Aud.sfx('bell');
     var ci = Portrait.custFor(S.m + (S.cycle || 0)), person = Portrait.personFor(ci);
     var cleanup = await Kit.deliver({
       custG: S.custG, pkgG: S.pkgG, fx: S.fx, from: { x: spot.x, y: spot.y || BASE }, to: pk.cust, pkgFrom: { x: pk.courier.x, y: pk.courier.y - 32 }, doorH: spot.h || SKALA.h('door', 'dekat', BASE), finalH: h,   // pelanggan setinggi kurir
-      avoid: [{ x: pk.courier.x - 45, y: pk.courier.y - h - 8, w: 90, h: h + 16 }],
+      avoid: [{ x: pk.courier.x - 45, y: pk.courier.y - h - 8, w: 90, h: h + 16 }], signs: labelRects(),
       person: person, cust: ci, layer: H.layer, rnd: rnd, onCheer: function () { setCourier('front', 'cheer'); S.cr.classList.add('cheer'); }
     });
     H.setCoins(H.coins + 20);
@@ -481,7 +497,8 @@
     UI.g(S.badges, Art.handBadge('L'), 'translate(515,500)');
     UI.g(S.badges, Art.handBadge('R'), 'translate(765,500)');
     UI.g(S.badges, '<path d="M0 -24 l-18 24 h12 v16 h12 v-16 h12z" fill="' + C.sun + '"' + Art.st() + '/>', 'translate(640,392)');
-    S.custG = UI.g(svg, ''); S.cwrap = UI.g(svg, ''); S.pkgG = UI.g(svg, ''); S.fx = UI.g(svg, '');
+    var road = UI.g(svg, ''); road.setAttribute('clip-path', 'url(#wclip)');   // kurir hanya terlihat di area jalan: masuk dari tepi bawah, keluar di tepi samping
+    S.custG = UI.g(svg, ''); S.cwrap = UI.g(road, ''); S.pkgG = UI.g(svg, ''); S.fx = UI.g(svg, '');
 
     H = Kit.hud(root, {
       onChoice: choose, canSpeak: function () { return S.state === 'await'; }, touch: function () { S.idle = 0; },
@@ -498,8 +515,10 @@
         info: function () { return { m: S.m, step: S.k, wrong: S.totalWrong, missions: S.missions.length, coins: H.coins }; },
         sentences: function () { return S.mission.sentences || null; },
         deliverInfo: function () { return S ? S.parked : null; },
+        view: function () { return S ? { world: S.cur.g.getAttribute('transform'), scenes: S.worldG.childNodes.length, courier: S.cwrap.getAttribute('transform'), dir: S.crDir || 0, step: S.k } : null; },
         light: function () { return S && S.cur && S.cur.light && S.cur.armed ? S.cur.ph : null; },
         lightInfo: function () { return S ? { redRuns: S.redRuns, redStops: S.redStops, stage: S.cur && S.cur.light ? S.cur.ph : null, t: S.cur && S.cur.t, armed: S.cur && S.cur.armed, live: S.live.length, curLive: S.live.indexOf(S.cur), state: S.state } : null; },
+        showCoach: function (t) { H.showCoach(t, true); },
         lightSkip: function () { if (S && S.cur && S.cur.light) { S.cur.t = 99; } }
       };
     }
@@ -512,7 +531,7 @@
     }
     if (!S || S.state !== 'await' || document.querySelector('.overlay')) return;
     S.idle += dt;
-    if (S.idle > 8 && !S.hintShown && !H.handOn) { S.hintShown = true; H.showHandBtn(S.expected); }
+    if (S.idle > 8 && !S.hintShown && !H.handOn) { S.hintShown = S.helped = true; H.showHandBtn(S.expected); }   // jawabannya ditunjuk tangan: tidak dihitung "benar langsung"
   };
   P.exit = function () { Voice.stop(); Aud.music(false); S = null; };
   Scenes.add('play', P);

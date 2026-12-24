@@ -139,6 +139,11 @@
       '<rect x="-12" y="-22" width="24" height="26" rx="9" fill="' + C.cream + '"' + st(2.5) + '/>' +
       '<text y="26" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="22" fill="#fff" stroke="' + C.ink + '" stroke-width="4" paint-order="stroke">' + side + '</text></g>';
   }
+  /* lencana L/R ringkas untuk peta diam: muat di lebar jalan sehingga tidak menutupi label tempat */
+  function sideBadge(side) {
+    return '<g class="hbadge ' + side + '"><circle r="20" fill="' + (side === 'L' ? C.red : C.teal) + '"' + st(3.5) + '/>' +
+      '<text y="10" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="28" fill="#fff" stroke="' + C.ink + '" stroke-width="4" paint-order="stroke">' + side + '</text></g>';
+  }
   function starShape(r, fill) {
     var pts = [], i;
     for (i = 0; i < 10; i++) {
@@ -163,6 +168,10 @@
   function phoneIcon() {
     return '<path d="M-12 -12 q-6 0 -4 8 q6 16 20 22 q8 2 8 -4 l-2 -6 l-8 -2 l-4 4 q-8 -4 -10 -12 l4 -4 l-2 -8z" fill="#fff"' + st(2.5) + '/>';
   }
+  /* koin gim: bintang di tengah (netral, bukan simbol mata uang). Untuk viewBox -16..16 */
+  function coin() {
+    return '<circle r="13" fill="' + C.sun + '"' + st(3) + '/><g transform="translate(0,.6) scale(.5)">' + starShape(15, '#FFF4DC') + '</g>';
+  }
   function speaker() {
     return '<path d="M-18 -5 h7 l8 -8 v26 l-8 -8 h-7z" fill="#fff"' + st(3) + '/><path d="M2 -6 q5 6 0 12 M8 -13 q11 13 0 26" fill="none"' + st(3) + '/>';
   }
@@ -170,7 +179,7 @@
   root.Art = {
     C: C, SW: SW, shade: shade, st: st, building: building, tree: tree, bush: bush, cloud: cloud, bird: bird, car: car,
     courier: courier, person: person, PEOPLE: PEOPLE, pkg: pkg, moveIcon: moveIcon, moveBadge: moveBadge, MOVE_COLOR: MOVE_COLOR,
-    handBadge: handBadge, starShape: starShape, stamp: stamp, pointerHand: pointerHand, phoneIcon: phoneIcon, speaker: speaker,
+    handBadge: handBadge, starShape: starShape, stamp: stamp, pointerHand: pointerHand, phoneIcon: phoneIcon, speaker: speaker, coin: coin, sideBadge: sideBadge,
     placeIcons: placeIcons
   };
 })(window);

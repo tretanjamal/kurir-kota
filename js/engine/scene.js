@@ -6,13 +6,35 @@
   /* Scaler */
   function fit() {
     var vw = root.innerWidth, vh = root.innerHeight;
-    var s = Math.min(vw / W, vh / H);
+    var tall = vh > vw;
+    if (!tall) Stage.tall = null;                       // sudah mendatar: ajakan muncul lagi bila ditegakkan
+    var turn = tall && Stage.tall === 'turn';           // kanvas diputar 90 derajat (ponsel dengan kunci rotasi)
+    var s = turn ? Math.min(vw / H, vh / W) : Math.min(vw / W, vh / H);
     Stage.scale = s;
     // layar kecil: area ketuk tombol diperluas (tampilan tetap) agar tiap tombol >= 44 px sungguhan; maks. 12 px logis agar tombol bertetangga tidak bertumpuk
     document.documentElement.style.setProperty('--pad', Math.min(12, Math.max(0, (44 / s - 64) / 2)).toFixed(1) + 'px');
-    var x = (vw - W * s) / 2, y = (vh - H * s) / 2;
-    Stage.el.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
-    document.getElementById('rotate').style.display = vh > vw ? 'flex' : 'none';
+    Stage.el.style.transform = turn
+      ? 'translate(' + (vw + H * s) / 2 + 'px,' + (vh - W * s) / 2 + 'px) rotate(90deg) scale(' + s + ')'
+      : 'translate(' + (vw - W * s) / 2 + 'px,' + (vh - H * s) / 2 + 'px) scale(' + s + ')';
+    Stage.asking = tall && !Stage.tall;
+    document.getElementById('rotate').style.display = Stage.asking ? 'flex' : 'none';
+    pauseCheck();
+  }
+
+  function touchDevice() { return !!(root.matchMedia && matchMedia('(pointer: coarse)').matches); }
+  /* tombol di ajakan putar. Ponsel: coba layar penuh + kunci lanskap (fullscreen.js); bila layar tetap tegak, kanvasnya yang diputar.
+     Komputer (mis. bingkai pratinjau yang tegak): layar tidak bisa diputar, jadi gim tampil kecil apa adanya. */
+  function onRotateButton() {
+    Aud.init();
+    if (!touchDevice()) { Stage.tall = 'small'; return fit(); }
+    if (root.FS && FS.supported() && !FS.isFull()) FS.toggle();
+    setTimeout(function () { if (root.innerHeight > root.innerWidth) { Stage.tall = 'turn'; fit(); } }, 700);
+  }
+  function pauseCheck() {   // jeda saat tab tersembunyi atau ajakan putar tampil (waktu Paket Kilat tidak berjalan)
+    var p = document.hidden || !!Stage.asking;
+    if (Loop.paused && !p) Loop.last = performance.now();
+    if (Stage.asking && root.Voice) Voice.stop();
+    Loop.paused = p;
   }
 
   /* Loop */
@@ -36,8 +58,7 @@
   };
   document.addEventListener('visibilitychange', function () {
     var hid = document.hidden;
-    Loop.paused = hid;
-    if (!hid) Loop.last = performance.now();
+    pauseCheck();
     Aud.setHidden(hid);
     if (hid) Voice.stop();
   });
@@ -72,6 +93,9 @@
     Scenes.cover = document.getElementById('cover');
     root.addEventListener('resize', fit);
     root.addEventListener('orientationchange', fit);
+    var P = STR.portrait, act = touchDevice() ? P.turn : P.small, b = document.getElementById('rotate-btn');
+    document.getElementById('rotate-en').textContent = P.title.en; document.getElementById('rotate-id').textContent = P.title.id;
+    b.innerHTML = '<span lang="en">' + act.en + '</span><small lang="id">' + act.id + '</small>'; b.addEventListener('click', onRotateButton);
     fit();
     Loop.start();
   }

@@ -1,4 +1,6 @@
 /* Semua teks UI (Bahasa Indonesia) agar mudah ditinjau guru. Isi arahan bahasa Inggris ada di sentences.js dan dibangkitkan route.js */
+/* bi(Inggris, Indonesia): kalimat pelatih tampil dua bahasa, Inggris di atas dan artinya di bawah */
+function bi(en, id) { return { en: en, id: id }; }
 window.STR = {
   title: 'Kurir Kota',
   subtitle: 'Petualangan Arah Bahasa Inggris',
@@ -79,6 +81,7 @@ window.STR = {
       people: [
         {
           name: 'Jamaluddin', org: 'UPTD SMPN 2 Robatal', email: 'jamaluddin551@guru.smp.belajar.id', ig: 'tretanjamal', photo: 'dev_foto',
+          more: ['Pengembang taneyan.com', 'CV: yukmain.id/tretanjamal'],
           ach: [
             'Narasumber Digitalisasi Pembelajaran Kemendikdasmen',
             'Guru Pejuang Digital',
@@ -104,70 +107,70 @@ window.STR = {
   },
   /* Level 5 Turis Tersesat (peran terbalik) */
   turis: {
-    onboard: 'Turis menghadap panah kuning. Pilih arahan yang sampai ke tempat itu.',
-    turnWord: 'Turn', atWord: 'at the', lrShort: 'Kiri dan kanan dihitung dari arah hadap turis.',
-    lrHint: 'Kiri dan kanan dihitung dari arah hadap turis (panah kuning), bukan dari layar.',
-    markHint: 'Cek lagi: turis harus belok di tempat atau lampu yang disebut, lalu berhenti di tempat yang ditanya.',
-    showRoute: 'Ini jalannya. Pilih arahan yang cocok dengan garis kuning.',
-    thanks: 'Thank you!', check: 'Cek', build: 'Susun arahan: ketuk kartu kiri/kanan dan kartu tempat, lalu Cek.', pick: 'Ketuk satu arahan', route: 'rute',
+    onboard: bi('The tourist faces the yellow arrow. Choose the way to that place.', 'Turis menghadap panah kuning. Pilih arahan yang sampai ke tempat itu.'),
+    turnWord: 'Turn', atWord: 'at the', lrShort: bi('Left and right follow the way the tourist faces.', 'Kiri dan kanan dihitung dari arah hadap turis.'),
+    lrHint: bi('Left and right follow the yellow arrow, not the screen.', 'Kiri dan kanan dihitung dari arah hadap turis (panah kuning), bukan dari layar.'),
+    markHint: bi('Check again: turn at the right place, then stop at the place the tourist wants.', 'Cek lagi: belok di tempat yang tepat, lalu berhenti di tempat yang ditanya turis.'),
+    showRoute: bi('This is the way. Choose the directions that match the yellow line.', 'Ini jalannya. Pilih arahan yang cocok dengan garis kuning.'),
+    thanks: bi('Thank you!', 'Terima kasih!'), check: 'Cek', build: bi('Build the directions: tap left or right, tap a place, then tap Cek.', 'Susun arahan: ketuk kartu kiri/kanan dan kartu tempat, lalu Cek.'), pick: 'Ketuk satu arahan', route: 'rute',
     skill: 'Memilih arahan untuk turis', skillLR: 'Kiri/kanan dari sudut turis', kidSkill: 'Aku bisa memberi arahan yang benar untuk orang lain.'
   },
   coach: {
-    onboard1: 'Dengar telepon, lalu ketuk tombol yang sama.',
-    onboardStop: 'Rumah pelanggan sudah dekat. Ketuk Stop!',
-    onboardPlace: 'Cari tempat yang disebut. Terus lurus sampai ketemu!',
-    onboardLocate: 'Ketuk tombol arahnya dulu, lalu ketuk bangunannya.',
-    idle: 'Ketuk tombol ini ya!',
-    listenAgain: 'Dengarkan lagi, ya!',
-    lrSwap: 'Kiri dan kanan tertukar. Lihat L dan R di dekat kurir!',
-    needStop: 'Itu rumah pelanggan! Ketuk Stop.',
-    tooEarly: 'Belum sampai. Ikuti arahannya dulu.',
-    notStraight: 'Arahannya bukan lurus. Dengarkan lagi.',
-    wrongTurn: 'Ayo dengar sekali lagi.',
-    showAnswer: 'Ini jawabannya. Ketuk yang menyala!',
-    practice: 'Kita coba lagi yang serupa nanti.',
-    notYet: function (name) { return 'Belum sampai di ' + name + '. Terus lurus dulu!'; },
-    here: function (name, act) { return 'Itu ' + name + '! ' + act; },
-    actTurnLeft: 'Sekarang belok kiri.', actTurnRight: 'Sekarang belok kanan.', actStop: 'Ketuk Stop.',
-    forgotPlace: 'Lupa nama tempat? Ketuk Kata.',
-    pickHouse: 'Yang kamu cari rumah polos, bukan tempat bernama.',
-    locateWrong: 'Bukan itu. Dengarkan lagi dan lihat gambar kecilnya.',
-    locateNear: 'Tepat satu bangunan ada dekat tempat itu.',
+    onboard1: bi('Listen to the phone, then tap the same button.', 'Dengar telepon, lalu ketuk tombol yang sama.'),
+    onboardStop: bi('The customer\'s house is near. Tap Stop!', 'Rumah pelanggan sudah dekat. Ketuk Stop!'),
+    onboardPlace: bi('Find the place. Go straight until you see it!', 'Cari tempat yang disebut. Terus lurus sampai ketemu!'),
+    onboardLocate: bi('Tap the direction button first, then tap the building.', 'Ketuk tombol arahnya dulu, lalu ketuk bangunannya.'),
+    /* petunjuk salah: kalimat inti + ekor. Pada salah ke-3 ekornya diganti showAnswer agar kotak tetap ringkas */
+    listen: bi('Listen again.', 'Dengarkan lagi.'),
+    showAnswer: bi('Tap the glowing button!', 'Ketuk yang menyala!'),
+    lrSwap: bi('You swapped left and right.', 'Kiri dan kanan tertukar.'),
+    lrLook: bi('Look at L and R near the courier!', 'Lihat L dan R di dekat kurir!'),
+    needStop: bi('Here is the house! Tap Stop.', 'Ini rumahnya! Ketuk Stop.'),
+    tooEarly: bi('You are not there yet.', 'Belum sampai.'),
+    follow: bi('Follow the directions first.', 'Ikuti arahannya dulu.'),
+    notStraight: bi('Go straight, don\'t turn.', 'Arahannya lurus, bukan belok.'),
+    turnNotStraight: bi('Turn, don\'t go straight.', 'Arahannya belok, bukan lurus.'),
+    wrongTurn: bi('Let\'s listen one more time.', 'Ayo dengar sekali lagi.'),
+    notYet: function (name) { return bi('Not at the ' + name + ' yet. Go straight!', 'Belum sampai di ' + name + '. Lurus dulu!'); },
+    here: function (name, act) { return bi((name === 'traffic lights' ? 'Here are the ' : 'Here is the ') + name + '! ' + act.en, 'Itu ' + name + '! ' + act.id); },
+    actTurnLeft: bi('Turn left now.', 'Sekarang belok kiri.'), actTurnRight: bi('Turn right now.', 'Sekarang belok kanan.'), actStop: bi('Tap Stop.', 'Ketuk Stop.'),
+    forgotPlace: bi('Forgot it? Tap Kata.', 'Lupa? Ketuk Kata.'),
+    pickHouse: bi('Look for a plain house, not a named place.', 'Yang kamu cari rumah polos, bukan tempat bernama.'),
+    locateWrong: bi('Not that one. Listen again and look at the small picture.', 'Bukan itu. Dengarkan lagi dan lihat gambar kecilnya.'),
     locateRel: {
-      near: 'Tepat satu bangunan ada dekat tempat itu.',
-      next: '"Next to" artinya bersebelahan, satu sisi jalan dengan tempat itu.',
-      opposite: '"Opposite" artinya di seberang jalan dari tempat itu.',
-      between: '"Between" artinya di tengah, di antara dua tempat.'
+      near: bi('Only one building is near that place.', 'Tepat satu bangunan ada dekat tempat itu.'),
+      next: bi('"Next to" means side by side, in the same block.', '"Next to" artinya bersebelahan, dalam satu blok yang sama.'),
+      opposite: bi('"Opposite" means across the street from that place.', '"Opposite" artinya di seberang jalan dari tempat itu.'),
+      between: bi('"Between" means in the middle of two places.', '"Between" artinya di tengah, di antara dua tempat.')
     },
-    turnNotStraight: 'Arahannya belok, bukan lurus. Dengarkan lagi.',
-    movesFirst: 'Selesaikan perintah belok dulu.',
-    useTap: 'Sekarang ketuk bangunannya.'
+    movesFirst: bi('Finish the turn first.', 'Selesaikan perintah belok dulu.'),
+    useTap: bi('Now tap the building.', 'Sekarang ketuk bangunannya.')
   },
-  deliver: { done: 'Paket terkirim!' },
+  deliver: { done: bi('Package delivered!', 'Paket terkirim!') },
   menu: { title: 'Jeda', restart: 'Ulangi rute' },
   gloss: { title: 'Kata-kata Penting', tapHear: 'Ketuk untuk mendengar', tabs: { dir: 'Arah', place: 'Tempat', pos: 'Posisi', traffic: 'Lalu Lintas' } },
   /* lampu lalu lintas (Level 2 ke atas): pengingat tidak pernah menggagalkan misi */
   traffic: {
-    remind: 'Red means stop! Merah artinya berhenti.',
-    redWait: 'Lampu merah! Berhenti di garis dan tunggu hijau.',
-    yellowWait: 'Kuning: tunggu dulu, bersiap.',
-    santaiWait: 'Lampu merah. Kurir menunggu hijau, lalu jalan sendiri.',
-    green: 'Hijau! Sekarang boleh jalan.',
+    remind: bi('Red means stop!', 'Merah artinya berhenti.'),
+    redWait: bi('Red light! Stop at the line and wait for green.', 'Lampu merah! Berhenti di garis dan tunggu hijau.'),
+    yellowWait: bi('Yellow light: wait and get ready.', 'Kuning: tunggu dulu, bersiap.'),
+    santaiWait: bi('Red light. The courier waits for green, then goes.', 'Lampu merah. Kurir menunggu hijau, lalu jalan sendiri.'),
+    green: bi('Green light! You can go now.', 'Hijau! Sekarang boleh jalan.'),
     stopLine: 'Garis berhenti',
     words: { red: 'STOP', yellow: 'WAIT', green: 'GO' }
   },
   book: {
     title: 'Buku Kurir', sub: 'Stempel kata yang sudah kamu kuasai',
-    locked: 'Belum', empty: 'Kumpulkan stempel dengan menjawab benar langsung!'
+    locked: 'Belum', empty: 'Jawab benar langsung 2 kali untuk meraih stempelnya!'
   },
   result: {
-    title: 'Hebat, Kurir!', coins: 'Koin', skills: 'Yang sudah kamu kuasai',
-    none: 'Ayo coba lagi untuk meraih stempel baru!', more: function (n) { return '+ ' + n + ' lagi di Buku Kurir'; },
+    title: 'Hebat, Kurir!', coins: 'Koin', skills: 'Yang sudah kamu bisa',
+    none: 'Ayo coba lagi untuk meraih stempel baru!', more: function (n) { return '+ ' + n + ' kata lain'; },
     teacher: 'Catatan Kurir', copy: 'Salin catatan', copied: 'Tersalin!',
     msg: ['Ayo coba lagi, kamu pasti bisa!', 'Bagus! Masih ada bintang menunggu.', 'Keren! Satu bintang lagi menunggu.', 'Sempurna! Kurir terbaik!'], time: function (t) { return 'Waktu ' + t; }
   },
   skillKid: function (g) {
-    if (g.kind === 'traffic') return { lights: '"Traffic lights" artinya lampu lalu lintas.', tl_stop: 'Merah artinya "stop": berhenti.', tl_wait: 'Kuning artinya "wait": tunggu.', tl_go: 'Hijau artinya "go": jalan.', zebra: '"Zebra cross" artinya penyeberangan zebra.', tertib: 'Aku selalu berhenti saat lampu merah. Kurir Tertib!' }[g.id];
+    if (g.kind === 'traffic') return { lights: '"Traffic lights" artinya lampu lalu lintas.', tl_stop: 'Merah artinya "stop": berhenti.', tl_wait: 'Kuning artinya "wait": tunggu.', tl_go: 'Hijau artinya "go": jalan.', zebra: '"Zebra crossing" artinya penyeberangan zebra.', tertib: 'Aku selalu berhenti saat lampu merah. Kurir Tertib!' }[g.id];
     if (g.kind === 'dir') return { straight: '"Go straight" artinya jalan lurus.', left: '"Turn left" artinya belok kiri.', right: '"Turn right" artinya belok kanan.', stop: '"Stop" artinya berhenti.' }[g.id];
     if (g.kind === 'place') return 'Aku kenal "' + g.en + '": ' + g.idn + '.';
     return '"' + g.en + '" artinya ' + g.idn + '.';
@@ -181,7 +184,7 @@ window.STR = {
       'Paket Kilat: 3 alamat berurutan yang menggabungkan arah, nama tempat, dan posisi.',
       'Turis Tersesat: kamu memilih arahan yang benar untuk turis dan menyusun kalimat dari kartu. Awas kiri/kanan tertukar dan tempat yang salah!'
     ],
-    lightIntro: 'Mulai Level 2 ada lampu lalu lintas: kamu belajar "traffic lights" sebagai penanda belok dan berlatih berhenti saat lampu merah (stop, wait, go, zebra cross).',
+    lightIntro: 'Mulai Level 2 ada lampu lalu lintas: kamu belajar "traffic lights" sebagai penanda belok dan berlatih berhenti saat lampu merah (stop, wait, go, zebra crossing).',
     col: ['Kemampuan', 'Benar langsung', 'Status'],
     status: { good: 'Lancar', ok: 'Cukup', practice: 'Perlu latihan' },
     sumTitle: 'Catatan Kurir Kota',
@@ -205,7 +208,8 @@ window.STR = {
     other: 'Lainnya',
     santaiNote: 'Mode Santai aktif (tanpa batas waktu).'
   },
-  portrait: 'Putar perangkatmu ke samping ya!',
+  /* ajakan saat layar tegak: ponsel diarahkan memutar layar (tombol memutarkannya bila kunci rotasi aktif); komputer bisa tetap main dalam bingkai tegak */
+  portrait: { title: bi('Turn your phone sideways!', 'Putar perangkatmu ke samping!'), turn: bi('Turn the screen', 'Putar layar'), small: bi('Play here', 'Main di sini') },
   noVoice: 'Suara tidak tersedia di perangkat ini. Baca teks di layar.'
 };
 

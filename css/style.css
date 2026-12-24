@@ -15,8 +15,16 @@ svg.layer { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; d
 #cover { position: absolute; inset: 0; background: var(--cream); opacity: 0; pointer-events: none; z-index: 50; }
 #rotate { position: fixed; inset: 0; display: none; z-index: 99; background: var(--ink); color: var(--cream);
   flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 28px; padding: 24px; }
-#rotate svg { width: 120px; height: 120px; margin-bottom: 16px; animation: tilt 2s ease-in-out infinite; }
-@keyframes tilt { 0%,30% { transform: rotate(0); } 60%,100% { transform: rotate(-90deg); } }
+#rotate svg { width: min(300px, 70vw); height: auto; margin-bottom: 12px; }
+#rotate .rt-phone { transform-box: fill-box; transform-origin: 50% 50%; animation: tilt 2.4s ease-in-out infinite; }
+@keyframes tilt { 0%,25% { transform: rotate(0); } 60%,100% { transform: rotate(90deg); } }
+#rotate-id { font-size: 22px; font-weight: 700; margin-top: 6px; color: #D9DCEB; }
+#rotate-btn { margin-top: 28px; min-height: 72px; padding: 10px 30px; border: 4px solid #1B1D2E; border-radius: 24px; background: var(--sun); color: var(--ink); box-shadow: 0 8px 0 #B88A00;
+  font: 900 26px/1.1 Nunito, "Trebuchet MS", Arial, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#rotate-btn small { font-size: 19px; font-weight: 700; }
+#rotate-btn:active { transform: translateY(6px) scale(.95); box-shadow: 0 2px 0 #B88A00; }
+#rotate-btn:focus-visible { outline: 5px solid #fff; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { #rotate .rt-phone { animation: none; } }
 
 /* tombol anak */
 .btn { position: absolute; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 24px; padding: 0 12px;
@@ -25,6 +33,7 @@ svg.layer { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; d
   transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 120ms; overflow: visible; text-shadow: 0 2px 0 rgba(43,45,66,.45); }
 .btn::before { content: ""; position: absolute; left: 10px; right: 10px; top: 5px; height: 30%; border-radius: 12px; background: #fff; opacity: .25; pointer-events: none; }
 .btn .lbl { position: relative; white-space: nowrap; }
+.btn[data-cmd] .lbl { display: inline-flex; align-items: center; justify-content: center; }
 .btn::after { content: ""; position: absolute; inset: calc(-4px - var(--pad, 0px)); }
 .btn:active:not(:disabled), .btn.pressed { transform: translateY(6px) scale(.95); box-shadow: 0 2px 0 var(--d); }
 .btn:disabled { filter: grayscale(.9); opacity: .55; cursor: default; }
@@ -52,7 +61,9 @@ svg.layer { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; d
 .lot { position: absolute; background: transparent; border: 0; border-radius: 14px; cursor: pointer; padding: 0; z-index: 4; }
 .lot:focus-visible { outline: 5px solid #fff; box-shadow: 0 0 0 9px var(--ink); }
 .lot:disabled { cursor: default; }
-.lot:not(:disabled)::after { content: ''; position: absolute; inset: 2px; border: 4px dashed #fff; border-radius: 14px; pointer-events: none; animation: lotpulse 1.3s ease-in-out infinite; }
+.lot:not(:disabled)::after { content: ''; position: absolute; inset: 48px 2px 2px; border: 4px dashed #fff; border-radius: 14px; pointer-events: none; animation: lotpulse 1.3s ease-in-out infinite; }
+.target-ring { animation: ringpulse .7s ease-in-out infinite alternate; }
+@keyframes ringpulse { from { stroke-width: 4; } to { stroke-width: 8; } }
 @keyframes lotpulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 body.reduce .lot::after { animation: none !important; opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .lot::after { animation: none !important; opacity: .8; } }
@@ -63,6 +74,12 @@ body.reduce .lot::after { animation: none !important; opacity: .8; }
 .coach { position: absolute; left: 24px; bottom: 112px; width: 450px; min-height: 84px; box-sizing: border-box; padding: 10px 14px 10px 18px;
   display: flex; align-items: center; gap: 12px; font-size: 24px; line-height: 1.2; font-weight: 800; z-index: 6; }
 .coach .t { flex: 1; }
+.coach .idn { font-size: 22px; line-height: 1.18; font-weight: 700; color: #4A4E69; margin-top: 4px; }
+.coach .idn:empty { display: none; }
+/* peta diam: bilah ringkas di atas peta; wajah kurir kecil di dalam kotak */
+.coach.strip { bottom: auto; top: 120px; min-height: 76px; padding: 6px 12px; gap: 12px; }
+.coach.strip .portrait { position: relative; left: auto !important; bottom: auto !important; flex: 0 0 60px; width: 60px !important; height: 72px !important; align-self: flex-end; z-index: 0; }
+.coach.strip .idn { margin-top: 2px; }
 .coach .btn { position: relative; flex: 0 0 64px; width: 64px; height: 64px; border-radius: 32px; padding: 0; }
 .coach .btn::before { display: none; }
 .handptr { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 20; pointer-events: none; }
@@ -121,14 +138,16 @@ body.reduce .lot::after { animation: none !important; opacity: .8; }
 .person .parm { transform-box: view-box; }
 .person.cheer .parm.l { transform: rotate(-30deg); } .person.cheer .parm.r { transform: rotate(30deg); }
 .person.cheer { animation: jump .4s ease-out infinite alternate; }
-.bounce { animation: pulse .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+/* dipasang pada <g> yang posisinya diatur atribut transform: yang dianimasikan ISINYA, karena animasi CSS transform pada <g> itu sendiri akan menghapus posisinya */
+.mark-pulse > * { animation: markpulse .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes markpulse { from { transform: scale(1); } to { transform: scale(1.16); } }
 
 /* Kurangi animasi */
 body.reduce .pace, body.reduce .stepbob, body.reduce .sway, body.reduce .sway2, body.reduce .birdbob, body.reduce .driveL, body.reduce .vdrive, body.reduce .flap, body.reduce .drift, body.reduce .drive, body.reduce .fly, body.reduce .cr-bob,
 body.reduce .cr .shoe, body.reduce .cr .eyes, body.reduce .handptr svg, body.reduce .handptr .hp, body.reduce .btn.glow, body.reduce .hbadge.blink,
-body.reduce .ring, body.reduce .person, body.reduce .bounce, body.reduce .portrait .pm, body.reduce .portrait .pi, body.reduce .cr3d .hop { animation: none !important; }
+body.reduce .ring, body.reduce .person, body.reduce .mark-pulse > *, body.reduce .target-ring, body.reduce .portrait .pm, body.reduce .portrait .pi, body.reduce .cr3d .hop { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .pace, .stepbob, .sway, .sway2, .birdbob, .driveL, .vdrive, .flap, .drift, .drive, .fly, .cr-bob, .cr .shoe, .cr .eyes, .handptr svg, .handptr .hp, .btn.glow, .hbadge.blink, .ring, .person, .bounce, .portrait .pm, .portrait .pi, .cr3d .hop { animation: none !important; }
+  .pace, .stepbob, .sway, .sway2, .birdbob, .driveL, .vdrive, .flap, .drift, .drive, .fly, .cr-bob, .cr .shoe, .cr .eyes, .handptr svg, .handptr .hp, .btn.glow, .hbadge.blink, .ring, .person, .mark-pulse > *, .target-ring, .portrait .pm, .portrait .pi, .cr3d .hop { animation: none !important; }
 }
 
 
@@ -256,8 +275,9 @@ body.reduce .lv-card.nope { animation: none; }
 .k-phone { position: absolute; left: 34px; top: 30px; width: 68px; height: 68px; transform-origin: 50% 50%; }
 .k-coin { left: 892px; top: 22px; width: 148px; height: 50px; }
 .k-mission { left: 906px; top: 84px; width: 350px; height: 38px; font-size: 20px; }
-.k-diagram { left: 24px; top: 134px; width: 332px; height: 152px; display: none; padding: 10px; z-index: 7; pointer-events: none; }
-.k-banner { left: 390px; top: 230px; width: 500px; height: 130px; z-index: 12; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; color: #EF5B4B; text-shadow: 0 3px 0 #2B2D42; }
+.k-diagram { left: 12px; top: 120px; width: 268px; height: 124px; display: none; padding: 10px; z-index: 7; pointer-events: none; }
+.k-banner { left: 390px; top: 230px; width: 500px; height: 130px; z-index: 12; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; color: #EF5B4B; text-shadow: 0 3px 0 #2B2D42; flex-direction: column; line-height: 1.1; }
+.k-banner .idn { font-size: 32px; color: var(--ink); text-shadow: none; }
 .k-coach { left: 0; top: 0; z-index: 12; pointer-events: none; padding: 8px 22px; font-size: 30px; line-height: 1.15; font-weight: 900; text-align: center; max-width: 380px; width: max-content; opacity: 0; white-space: normal; }
 /* Informasi > Tujuan: deskripsi singkat lalu satu kalimat tujuan */
 .ab-desc { margin: 0; font-size: 26px; line-height: 1.3; }
@@ -277,3 +297,6 @@ body.reduce .lv-card.nope { animation: none; }
 /* Pengembang: logo Instagram + nama akun sebaris */
 .ab-ig { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .ab-ig img { flex: none; width: 30px; height: 30px; }
+/* pengembang dengan baris tambahan (situs, CV): foto diperkecil agar semua baris muat di atas tombol */
+.ab-long .ab-photo { width: 178px; height: 178px; margin-bottom: 8px; }
+.ab-long .ab-who { line-height: 1.28; }

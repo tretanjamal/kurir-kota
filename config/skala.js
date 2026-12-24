@@ -16,7 +16,7 @@
   };
   var VIEW = {
     dekat: { y0: 296, y1: 570, a0: 32, a1: 185 },
-    peta: { u: 20, ch: 105, light: 58 },   // ch = tinggi karakter dewasa/kurir di peta kisi (diperbesar dari satuan petak agar terbaca); light < tinggi rumah (62)
+    peta: { u: 20, ch: 92, light: 58 },   // ch = tinggi karakter dewasa/kurir di peta kisi (diperbesar dari satuan petak agar terbaca); light < tinggi rumah (62)
     judul: { u: 64, hero: 256 }   // hero = tinggi kurir pahlawan di layar judul (4 satuan dewasa, sengaja besar)
   };
   var CUST = { 1: 0.95, 2: 0.72, 3: 1, 4: 1.04, 5: 0.98, 6: 0.94 };   // faktor tinggi tiap pelanggan (c2 = anak)

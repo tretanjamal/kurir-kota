@@ -142,7 +142,7 @@
     var m = PLACE[p], s;
     if (Assets.has('place_' + p)) {
       var b = stillImage('place_' + p, m.w + m.d, (p === 'park' ? 62 : m.h + m.d));
-      return { svg: Assets.image('place_' + p, b.x, b.y, b.w, b.h), w: m.w, h: p === 'park' ? 62 : m.h, d: m.d };
+      return { svg: Assets.image('place_' + p, b.x, b.y, b.w, b.h), w: m.w, h: p === 'park' ? 62 : m.h, d: m.d, top: b.h };
     }
     if (p === 'park') {
       s = '<ellipse cx="70" cy="-10" rx="80" ry="24" fill="#7CC96A"' + st() + '/><ellipse cx="72" cy="-8" rx="26" ry="9" fill="' + C.sky + '"' + st(3) + '/>' +
@@ -155,7 +155,7 @@
     if (p === 'bank') s += '<g>' + [0.18, 0.4, 0.62].map(function (k) { return '<rect x="' + (m.w * k) + '" y="-34" width="10" height="34" rx="2" fill="#fff"' + st(2.5) + '/>'; }).join('') + '</g>';
     if (p === 'market') s += '<path d="M' + (m.w / 2 - 36) + ' -48 h72 l8 14 h-88z" fill="' + C.red + '"' + st(3) + '/><path d="M' + (m.w / 2 - 12) + ' -48 v14 M' + (m.w / 2 + 12) + ' -48 v14" stroke="#fff" stroke-width="6"/>';
     if (p === 'bus') s += '<rect x="14" y="-24" width="30" height="16" rx="4" fill="' + C.sky + '"' + st(3) + '/><rect x="' + (m.w - 44) + '" y="-24" width="30" height="16" rx="4" fill="' + C.sky + '"' + st(3) + '/>';
-    return { svg: s, w: m.w, h: m.h, d: m.d };
+    return { svg: s, w: m.w, h: m.h, d: m.d, top: m.h + m.d };
   }
   function house(style, w, h, d) {
     var hs = root.PETA && root.PETA.houses, key = null;
@@ -181,8 +181,20 @@
   }
   function label(text, cx, cy) {
     var w = text.length * 11 + 26;
-    return '<g transform="translate(' + cx + ',' + cy + ')"><rect x="' + (-w / 2) + '" y="-15" width="' + w + '" height="30" rx="15" fill="' + C.cream + '"' + st(3) + '/>' +
+    return '<g class="plabel" transform="translate(' + cx + ',' + cy + ')"><rect x="' + (-w / 2) + '" y="-15" width="' + w + '" height="30" rx="15" fill="' + C.cream + '"' + st(3) + '/>' +
       '<text text-anchor="middle" y="7" font-family="Nunito" font-weight="800" font-size="20" fill="' + C.ink + '">' + text + '</text></g>';
+  }
+
+  /* papan nama untuk peta diam: ringkas, nama dua kata disusun dua baris. (cx, top) = tengah-atas. labelBox = kotaknya (dipakai penata letak dan uji) */
+  var SIGN_W = { bank: 46, library: 64, park: 42, market: 68, school: 63, hospital: 79, post: 44, office: 55, bus: 36, station: 67 };   // lebar kata, Nunito 800 20 px
+  function signBox(text, cx, top) {
+    var L = text.split(' '), w = Math.max.apply(null, L.map(function (t) { return SIGN_W[t] || t.length * 11; })) + 14;
+    return { x: cx - w / 2, y: top, w: w, h: L.length > 1 ? 46 : 28 };
+  }
+  function sign(text, cx, top) {
+    var b = signBox(text, cx, top), L = text.split(' ');
+    return '<g class="sign"><rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="13" fill="' + C.cream + '"' + st(3) + '/>' +
+      L.map(function (t, i) { return '<text x="' + cx + '" y="' + (top + 21 + i * 18) + '" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="20" fill="' + C.ink + '">' + t + '</text>'; }).join('') + '</g>';
   }
 
   /* kurir tampak atas (peta diam): menghadap atas pada rotasi 0 */
@@ -258,7 +270,7 @@
         '<g transform="translate(' + cx + ',' + (cy + lr * .08) + ')">' + tlSymbol(ph, lr * .72) + '</g></g>';
     });
     if (o.label) {
-      var lx = o.labelLeft ? g.x0 - 8 - 128 * (o.labelScale || 1) : g.x0 + w + 8, ly = -th + g.lamps.y[0] * th - 22;
+      var lx = o.labelLeft ? g.x0 - 8 - 128 * (o.labelScale || 1) : g.x0 + w + 8, ly = o.labelY != null ? o.labelY : -th + g.lamps.y[0] * th - 22;
       s += '<g class="tl-word" transform="translate(' + lx + ',' + ly + ')' + (o.labelScale ? ' scale(' + o.labelScale + ')' : '') + '" opacity="0"><rect width="128" height="44" rx="14" fill="#fff"' + st(3) + '/><circle class="tl-dot" cx="24" cy="22" r="11" fill="#EF5B4B"' + st(2.5) + '/>' +
         '<text class="tl-txt" x="82" y="31" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="26" fill="' + C.ink + '">STOP</text></g>';
     }
@@ -306,7 +318,7 @@
     return '<circle r="40" fill="' + (g.id === 'stop' ? C.cream : A.MOVE_COLOR[g.id]) + '"' + st(3) + '/><g transform="scale(1.05)">' + A.moveIcon(g.id) + '</g>';
   }
 
-  A.PLACE = PLACE; A.place = place; A.house = house; A.houseImage = houseImage; A.houseGeom = houseGeom; A.placePic = placePic; A.label = label; A.bikeTop = bikeTop;
+  A.PLACE = PLACE; A.place = place; A.house = house; A.houseImage = houseImage; A.houseGeom = houseGeom; A.placePic = placePic; A.label = label; A.sign = sign; A.signBox = signBox; A.bikeTop = bikeTop;
   A.relDiagram = relDiagram; A.relGlyph = relGlyph; A.wordBadge = wordBadge; A.stampIcon = stampIcon;
 })(window);
 

@@ -20,7 +20,7 @@
         function () { if (canSpeak()) { cfg.touch && cfg.touch(); H.reset(); H.speak(0.75); } }, { x: 744, y: 32, w: 128, h: 64, id: 'slow' })));
 
       var coinPill = U.h('div', 'pill'); coinPill.classList.add('k-coin');
-      coinPill.innerHTML = '<svg viewBox="-16 -16 32 32" width="30" height="30" style="margin-right:8px"><circle r="13" fill="' + C.sun + '"' + Art.st(3) + '/><text y="6" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="16" fill="' + C.ink + '">$</text></svg><span id="coins">' + H.coins + '</span>';
+      coinPill.innerHTML = '<svg viewBox="-16 -16 32 32" width="30" height="30" style="margin-right:8px">' + Art.coin() + '</svg><span id="coins">' + H.coins + '</span>';
       layer.appendChild(coinPill); H.coinEl = coinPill.querySelector('#coins');
       H.iconBar = UI.iconBar(layer, { onGear: function () { cfg.onMenu && cfg.onMenu(); }, gearId: 'menu', gearAria: STR.settings.ariaPause });
       var mp = H.missionEl = U.h('div', 'pill'); mp.classList.add('k-mission');
@@ -37,12 +37,15 @@
       H.kata = hp(Input.button(STR.btn.words, 'teal', function () { cfg.touch && cfg.touch(); H.hideHand(); H.kata.classList.remove('glow'); UI.glossary(); }, { x: 1112, y: 618, w: 148, h: 76, id: 'words' }));
       layer.appendChild(H.kata);
 
-      H.coach = U.h('div', 'panel coach'); H.coach.style.display = 'none'; H.coach.innerHTML = '<div class="t"></div>';
+      H.coach = U.h('div', 'panel coach'); H.coach.style.display = 'none'; H.coach.setAttribute('aria-live', 'polite');
+      H.coach.innerHTML = '<div class="t"><div class="en" lang="en"></div><div class="idn" lang="id"></div></div>';
+      if (cfg.strip) H.coach.classList.add('strip');   // peta diam: kotak pelatih ringkas di bilah atas peta
       var spk = Input.button('<svg viewBox="-20 -20 40 40" width="38" height="38">' + Art.speaker() + '</svg>', 'sky', function () {
-        Voice.say(H.coach.dataset.text || '', { lang: 'id-ID', rate: 0.95 });
-      }, { aria: 'Bacakan' });
+        var d = H.coach.dataset; var said = Voice.say(d.en || '', { rate: 0.9 }), tk = Voice.token;   // Inggris dulu, lalu artinya
+        said.then(function () { if (tk === Voice.token && d.idn) Voice.say(d.idn, { lang: 'id-ID', rate: 0.95 }); });
+      }, { aria: 'Listen / Bacakan' });
       spk.style.pointerEvents = 'auto'; H.coach.appendChild(spk); H.coach.style.pointerEvents = 'auto';
-      H.coach.addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) H.hideCoach(); });   // ketuk kotak pelatih untuk menutup (tidak menghalangi peta)
+      H.coach.addEventListener('pointerdown', function (e) { if (!e.target.closest('button')) { H.hideCoach(); } });   // ketuk kotak pelatih untuk menutup (tidak menghalangi peta)
       H.coachPortrait = Portrait.attach(H.coach, 'courier', 0, 'call', 124, { left: -6, overlap: 14 });
       layer.appendChild(H.coach);
 
@@ -94,21 +97,43 @@
       };
 
       /* ---- coach, tangan, glow ---- */
-      /* peta penuh: scene mengisi H.coachAvoid (kotak yang jangan ditutup); kotak pelatih memilih posisi bawah (kiri/tengah/kanan) yang paling sedikit menabrak */
-      function placeCoach() {
-        var rects = H.coachAvoid && H.coachAvoid(); if (!rects) return;
-        var bottom = H.coach.offsetTop + H.coach.offsetHeight, top = H.coach.offsetTop, best = 24, min = Infinity;
-        [24, 415, 806].forEach(function (x) {
-          var mine = [{ x: x, y: top, w: 450, h: bottom - top }, { x: x - 6, y: top - 110, w: 100, h: 110 }], n = 0;   // badan kotak + potret kurir di atasnya
-          rects.forEach(function (r) { if (mine.some(function (q) { return q.x < r.x + r.w && q.x + q.w > r.x && q.y < r.y + r.h && q.y + q.h > r.y; })) n++; });
-          if (n < min) { min = n; best = x; }
+      /* peta diam (cfg.strip): kotak pelatih dan diagram menempati bilah kosong di atas baris bangunan pertama (y 120-256), di luar badan kurir.
+         cfg.strip() -> {busy: [{x0, x1}] rentang x yang dipakai kurir di bilah itu, rects: kotak tempat yang sedang diminta} */
+      var STRIP = { x0: 12, x1: 1268, y: 120, maxH: 134, gap: 10, dw: 268 };
+      function placeStrip() {
+        var info = cfg.strip(), segs = [[STRIP.x0, STRIP.x1]];
+        info.busy.forEach(function (b) {
+          var out = []; segs.forEach(function (s) {
+            if (b.x1 <= s[0] || b.x0 >= s[1]) return out.push(s);
+            if (b.x0 > s[0]) out.push([s[0], b.x0]); if (b.x1 < s[1]) out.push([b.x1, s[1]]);
+          }); segs = out;
         });
-        H.coach.style.left = best + 'px';
+        segs.sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); });
+        var main = segs[0].slice(), other = segs[1];
+        if (H.diagramEl.style.display === 'block') {   // diagram di sisi lain kurir bila muat, kalau tidak di ujung bilah yang sama
+          var dx;
+          if (other && other[1] - other[0] >= STRIP.dw) dx = other[0] < main[0] ? other[1] - STRIP.dw : other[0];
+          else if (main[0] <= STRIP.x0) { dx = main[0]; main[0] += STRIP.dw + STRIP.gap; } else { dx = main[1] - STRIP.dw; main[1] -= STRIP.dw + STRIP.gap; }
+          H.diagramEl.style.left = dx + 'px';
+        }
+        var c = H.coach, room = main[1] - main[0], ws = [560, 720, 880, 1040].filter(function (w) { return w < room; }).concat(room), w = room, i;
+        for (i = 0; i < ws.length; i++) { w = ws[i]; c.style.width = w + 'px'; if (c.offsetHeight <= STRIP.maxH) break; }
+        /* geser di dalam ruang kosong ke posisi yang paling sedikit menutupi tempat yang sedang diminta; seri = paling dekat kurir */
+        var h = c.offsetHeight, best = main[0], min = Infinity, near = info.x == null ? 640 : info.x;
+        for (var x = main[0]; x <= main[1] - w + 0.5; x += Math.max(8, (room - w) / 12)) {
+          var cost = Math.abs(x + w / 2 - near) / 1e4;
+          info.rects.forEach(function (r) { cost += Math.max(0, Math.min(x + w, r.x + r.w) - Math.max(x, r.x)) * Math.max(0, Math.min(STRIP.y + h, r.y + r.h) - r.y); });
+          if (cost < min) { min = cost; best = x; }
+        }
+        c.style.left = Math.round(best) + 'px'; c.style.top = STRIP.y + 'px';
       }
-      H.showCoach = function (text, sticky, expr) {
+      /* msg = bi(en, id) atau teks biasa; more = kalimat lanjutan (bi) */
+      H.showCoach = function (msg, sticky, expr, more) {
+        var en = msg.en == null ? msg : msg.en + (more ? ' ' + more.en : ''), idn = msg.id == null ? '' : msg.id + (more ? ' ' + more.id : '');
         H.coachPortrait.expr = null; H.coachPortrait.set(expr || 'call');
-        H.coach.style.display = 'flex'; H.coach.querySelector('.t').textContent = text; H.coach.dataset.text = text;
-        placeCoach();
+        H.coach.style.display = 'flex'; H.coach.querySelector('.en').textContent = en; H.coach.querySelector('.idn').textContent = idn;
+        H.coach.dataset.en = en; H.coach.dataset.idn = idn; H.coach.dataset.text = (en + ' ' + idn).trim();
+        if (cfg.strip) placeStrip();
         var seq = ++H.coachSeq;
         H.coach.style.transform = 'scale(.85)';
         Tween.run(260, function (e) { H.coach.style.transform = 'scale(' + (0.85 + 0.15 * e) + ')'; }, Ease.easeOutBack);
@@ -137,8 +162,9 @@
       H.setMoveEnabled = function (on) { for (var k in H.btns) H.btns[k].disabled = !on; };
       H.diagram = function (rel) {
         if (!rel) { H.diagramEl.style.display = 'none'; return; }
-        H.diagramEl.innerHTML = '<svg viewBox="0 0 300 120" width="312" height="132" style="display:block">' + Art.relDiagram(rel) + '</svg>';
+        H.diagramEl.innerHTML = '<svg viewBox="0 0 300 120" width="240" height="96" style="display:block">' + Art.relDiagram(rel) + '</svg>';
         H.diagramEl.style.display = 'block';
+        if (cfg.strip) placeStrip();
       };
 
       H.setCoins = function (n) {
@@ -147,7 +173,7 @@
       H.setMission = function (t) { H.missionEl.textContent = t; };
       H.banner = function (text) {
         var b = U.h('div', 'panel'); b.classList.add('k-banner');
-        b.textContent = text; layer.appendChild(b);
+        b.innerHTML = '<div lang="en">' + text.en + '</div><div class="idn" lang="id">' + text.id + '</div>'; layer.appendChild(b);
         Tween.run(380, function (e) { b.style.transform = 'rotate(-4deg) scale(' + (2 - e) + ')'; b.style.opacity = Math.min(1, e * 3); }, Ease.easeOutBack);
         return Tween.wait(1700).then(function () { b.remove(); });
       };
@@ -222,7 +248,7 @@
       Aud.sfx('good');
       var thx = U.pick(o.rnd, SENT.thanks).text, bub = null;
       var fh2 = o.finalH || 175;
-      if (o.layer) bub = Kit.bubble(o.layer, thx, { x: o.to.x, top: o.to.y - fh2, bottom: o.to.y, w: fh2 * 0.5 }, o.avoid || []);
+      if (o.layer) bub = Kit.bubble(o.layer, thx, { x: o.to.x, top: o.to.y - fh2, bottom: o.to.y, w: fh2 * 0.5 }, o.avoid || [], o.signs);
       Voice.say(thx, { rate: 0.95 });
       await Tween.wait(900);
       var cleanup = function () { if (bub) bub.close(); pg.remove(); if (pk) pk.remove(); };
@@ -232,7 +258,7 @@
 
     /* balon ucapan tepat di atas kepala penerima (ekornya menunjuk kepala). head = {x, top, bottom, w}: kotak karakter di koordinat panggung.
        Menghindari kotak karakter/kurir (avoid) dan area HUD/tombol; bila atas penuh, pindah ke samping kepala. Kembali {el, close()} */
-    bubble: function (layer, text, head, avoid) {
+    bubble: function (layer, text, head, avoid, signs) {
       var el = U.h('div', 'panel spk'); el.classList.add('k-coach');
       el.textContent = text; layer.appendChild(el);
       var w = el.offsetWidth, h = el.offsetHeight, GAP = 24, YMIN = 142, YMAX = 600, XMIN = 16, XMAX = 1264;
@@ -241,8 +267,8 @@
       function hit(r) { for (var i = 0; i < obs.length; i++) { var q = obs[i]; if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return q; } return null; }
       var cands = [
         { side: 'down', x: head.x - w / 2, y: head.top - GAP - h },
-        { side: 'right', x: head.x + head.w / 2 + GAP, y: head.top + 10 },
-        { side: 'left', x: head.x - head.w / 2 - GAP - w, y: head.top + 10 }
+        { side: 'right', x0: head.x + head.w / 2 + GAP, x: head.x + head.w / 2 + GAP, y: head.top + 10 },
+        { side: 'left', x0: head.x - head.w / 2 - GAP - w, x: head.x - head.w / 2 - GAP - w, y: head.top + 10 }
       ], pick = null, best = null;
       for (var i = 0; i < cands.length && !pick; i++) {
         var c = cands[i], r = { x: c.x, y: c.y, w: w, h: h };
@@ -256,6 +282,17 @@
         if (!hit(r)) pick = c; else if (!best) best = c;
       }
       pick = pick || best || cands[0];
+      /* papan nama tempat (signs): bila tertutup, geser balon sedikit atau pindah ke samping kepala; ekornya tetap menunjuk kepala */
+      var cover = function (r) { return (signs || []).reduce(function (a, q) { return a + Math.max(0, Math.min(r.x + w, q.x + q.w) - Math.max(r.x, q.x)) * Math.max(0, Math.min(r.y + h, q.y + q.h) - Math.max(r.y, q.y)); }, 0); };
+      var least = cover(pick);
+      var consider = function (side, x, y) {
+        var r = { x: Math.max(XMIN, Math.min(XMAX - w, x)), y: Math.max(YMIN, Math.min(YMAX - h, y)), w: w, h: h }, a = cover(r);
+        if (a < least && !hit(r)) { least = a; pick = { side: side, x: r.x, y: r.y }; }
+      };
+      if (least) {
+        [0, -0.12, 0.12, -0.24, 0.24, -0.36, 0.36].forEach(function (k) { consider('down', head.x - w / 2 + k * w, head.top - GAP - h); });
+        [10, 0, 20, 30].forEach(function (dy) { consider('right', cands[1].x0, head.top + dy); consider('left', cands[2].x0, head.top + dy); });   // di samping kepala
+      }
       el.style.left = pick.x + 'px'; el.style.top = pick.y + 'px';
       // ekor: segitiga menunjuk kepala
       var tail = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); tail.setAttribute('width', 36); tail.setAttribute('height', 30); tail.setAttribute('viewBox', '0 0 36 30');

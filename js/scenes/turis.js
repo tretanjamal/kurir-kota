@@ -22,27 +22,42 @@
     return UI.g(S.routeG, '<polyline class="' + (cls || '') + '" points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 16" opacity=".95"/>');
   }
   function ring(c, r, col) {
-    var g = K.lotGeom(c, r);
-    return UI.g(S.routeG, '<rect class="bounce" x="' + (g.x + 3) + '" y="' + (g.top + 8) + '" width="84" height="' + (K.BH - 8) + '" rx="14" fill="none" stroke="' + col + '" stroke-width="6" stroke-dasharray="14 8"/>');
+    var b = K.lotBox(c, r);
+    return UI.g(S.routeG, '<rect class="target-ring" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="14" fill="none" stroke="' + col + '" stroke-width="6" stroke-dasharray="14 8"/>');
   }
   function bump(id, key) { var r = S.run[id] || (S.run[id] = { first: 0, ok: 0, wrong: 0 }); r[key]++; return r; }
   function skillsOf(m) { var t = m.route.instrs[0], s = m.route.instrs[1]; return [t.cmd, t.at, s.at]; }
 
+  /* petak yang sedang dibicarakan (tempat di arahan, kartu, dan tujuan): jangan ditutup kotak pelatih */
+  function wanted() {
+    var m = S.mission; if (!m) return [];
+    var texts = (m.options || []).reduce(function (a, o) { return a.concat(o.texts); }, [m.question]);
+    if (m.cards) texts = texts.concat(m.cards.map(function (p) { return Route.NAME[p]; }));
+    return K.coachRects(texts, [m.target.lot]);
+  }
   function drawTourist(pos, h, expr) {
     S.tour.pose(expr || 'idle'); S.tour.put(pos.x, pos.y + 14, h || SKALA.VIEW.peta.ch);
   }
+  /* penanda tujuan turis: bingkai merah berdenyut di papan nama tempatnya, jadi tidak tertutup balon dan tidak menimpa label atau panah */
+  function targetRing(lot, g) {
+    var b = K.signRects().filter(function (r) { return Math.abs(r.x + r.w / 2 - g.cx) < 45 && Math.abs(r.y - g.top - 4) < 4; })[0];
+    if (!b) b = { x: g.cx - 40, y: g.top + 4, w: 80, h: 28 };
+    return '<rect class="target-ring" x="' + (b.x - 3) + '" y="' + (b.y - 3) + '" width="' + (b.w + 6) + '" height="' + (b.h + 6) + '" rx="16" fill="none" stroke="' + C.red + '" stroke-width="6"/>';
+  }
   function setArrow(pos, heading) {
     var a = heading * 90 * Math.PI / 180, f = { x: Math.sin(a), y: -Math.cos(a) };
-    S.arrow.setAttribute('transform', 'translate(' + Math.round(pos.x + f.x * 72) + ',' + Math.round(Math.min(578, Math.max(170, pos.y + f.y * 72))) + ') rotate(' + heading * 90 + ') scale(.7)');
+    var x = pos.x + f.x * 62, y = pos.y + (f.y < -0.5 ? 14 - SKALA.VIEW.peta.ch - 22 : f.y * 42);
+    if (y < 140) { y = 150; x += 52; }   // baris teratas: panah pindah ke samping kepala turis
+    S.arrow.setAttribute('transform', 'translate(' + Math.round(x) + ',' + Math.round(Math.min(585, y)) + ') rotate(' + heading * 90 + ') scale(.7)');
   }
 
   async function startMission(i) {
-    S.m = i; var m = S.mission = S.missions[i]; S.wrongStep = 0; S.picked = {}; S.hintShown = false;
+    S.m = i; var m = S.mission = S.missions[i]; S.wrongStep = 0; S.helped = false; S.picked = {}; S.hintShown = false; S.arrow.classList.remove('mark-pulse');
     H.hideCoach(); H.hideHand(); H.glow(null); S.routeG.innerHTML = '';
     H.setMission(STR.hud.tourist(i + 1, S.missions.length));
     S.pos = K.nodePos(m.start); drawTourist(S.pos, null, 'confused'); setArrow(S.pos, m.heading); S.arrow.style.display = '';
     var g = K.lotGeom(m.target.lot.c, m.target.lot.r);
-    S.pin.setAttribute('transform', 'translate(' + g.cx + ',' + (g.top + 4) + ')'); S.pin.style.display = '';
+    S.pin.innerHTML = targetRing(m.target.lot, g); S.pin.style.display = '';
     H.setSub([m.question]);
     var cards = m.mode === 'cards';
     S.optEls.forEach(function (b, k) {
@@ -99,8 +114,9 @@
   }
   async function correct(m, o) {
     S.state = 'busy'; setOpts(false); Voice.stop(); H.hideCoach();
-    var first = S.wrongStep === 0;
-    skillsOf(m).forEach(function (id) { Save.record(id, first); var r = bump(id, 'ok'); if (first) r.first++; });
+    var first = S.wrongStep === 0 && !S.helped;
+    skillsOf(m).forEach(function (id) { var f = !S.helped && !(m.missed || {})[id]; Save.record(id, f); var r = bump(id, 'ok'); if (f) r.first++; });   // per keterampilan: salah tempat tidak mengurangi catatan kiri/kanan
+    S.tally.ok++; if (first) S.tally.first++;
     Save.data.seenTuris = true; Save.save();
     Aud.sfx('good'); H.setCoins(H.coins + (first ? 15 : 8));
     var pts = pathOf(o.texts, m);
@@ -110,7 +126,7 @@
     var g = K.lotGeom(m.target.lot.c, m.target.lot.r);
     ring(m.target.lot.c, m.target.lot.r, C.teal);
     drawTourist(ptAt(pts, 1), null, 'happy'); UI.burst(S.fx, ptAt(pts, 1).x, ptAt(pts, 1).y - 30, 10);
-    Aud.sfx('stamp'); Voice.say(STR.turis.thanks, { rate: 0.9 });
+    Aud.sfx('stamp'); Voice.say(STR.turis.thanks.en, { rate: 0.9 });
     H.setCoins(H.coins + 10);
     await H.banner(STR.turis.thanks);
     await nextMission();
@@ -119,7 +135,7 @@
     S.state = 'busy';
     S.wrongStep++; m.wrong++; S.totalWrong++; S.picked[k] = true;
     var err = o.err, tier = Math.min(3, S.wrongStep), t = m.route.instrs[0];
-    var sk = err === 'lr' ? t.cmd : t.at; Save.recordWrong(sk); bump(sk, 'wrong'); Save.save();
+    var sk = err === 'lr' ? t.cmd : t.at; Save.recordWrong(sk); bump(sk, 'wrong'); (m.missed = m.missed || {})[sk] = true; S.tally.wrong++; Save.save();
     Aud.sfx('bad');
     var cards = k < 0;
     if (!cards) { var b = S.optEls[k]; b.disabled = true; b.style.opacity = '.45'; }
@@ -127,7 +143,7 @@
     var pts = pathOf(o.texts, m), rp = null;
     if (pts) { rp = polyline(pts, C.red); await Tween.run(1100, function (e) { drawTourist(ptAt(pts, e)); }, Ease.easeInOutCubic); await Tween.wait(250); drawTourist(S.pos, null, 'confused'); rp.remove(); }
     H.showCoach(err === 'lr' ? STR.turis.lrHint : STR.turis.markHint, false, 'think');
-    if (tier >= 2) { H.hl && H.hl(null); S.arrow.classList.add('bounce'); }
+    if (tier >= 2) { H.hl && H.hl(null); S.arrow.classList.add('mark-pulse'); }
     var show = tier >= 3 || (!cards && S.optEls.filter(function (x) { return !x.disabled; }).length === 1);
     if (cards) {   // kosongkan kartu yang salah; kartu benar tetap
       var c0 = m.route.instrs[0];
@@ -176,7 +192,7 @@
     Save.data.levels[id] = { stars: Math.max(stars, (Save.data.levels[id] || {}).stars || 0) };
     Save.data.coins = (Save.data.coins || 0) + H.coins; Save.save();
     S.state = 'done';
-    Scenes.go('result', { level: 5, stars: stars, coins: H.coins, run: S.run, wrong: w, red: 0, missions: S.missions.length, time: null });
+    Scenes.go('result', { level: 5, stars: stars, coins: H.coins, run: S.run, tally: S.tally, wrong: w, red: 0, missions: S.missions.length, time: null });
   }
 
   P.enter = function (root, params) {
@@ -184,7 +200,7 @@
     K.setMap(PETA.kotaPasar); MAP = PETA.kotaPasar;   // Level 5 memakai peta kedua (Kota Pasar)
     var seed = U.TEST ? (parseInt((location.search.match(/seed=(\d+)/) || [])[1], 10) || 1) : Date.now() & 0xffffffff;
     rnd = U.rng(seed + 5000);
-    S = { totalWrong: 0, run: {}, state: 'busy', idle: 0, missions: [], optEls: [], picked: {} };
+    S = { totalWrong: 0, run: {}, tally: { first: 0, ok: 0, wrong: 0 }, state: 'busy', idle: 0, missions: [], optEls: [], picked: {} };
     S.missions.push(make(), make(), make('cards'));   // misi 3 = susun kartu kata
     var svg = UI.svgLayer(root);
     UI.g(svg, '<defs><clipPath id="mclip"><rect x="0" y="130" width="1280" height="480"/></clipPath></defs>' +
@@ -193,27 +209,22 @@
     var clip = UI.g(svg, ''); clip.setAttribute('clip-path', 'url(#mclip)');
     UI.g(clip, K.drawMap());
     (MAP.lights || []).forEach(function (n) {   // lampu terlihat di peta (landmark "traffic lights"), semuanya hijau dan diam
-      var p = K.nodePos(n), g = UI.g(clip, Art.trafficLight(p.x - 50, p.y + 32, SKALA.VIEW.peta.light, { label: true, labelScale: 0.85, labelLeft: true }));
+      var p = K.nodePos(n), g = UI.g(clip, K.mapLight(p));
       Art.trafficLightSet(g.querySelector('.tl'), 'green', true);
     });
     UI.g(svg, '<path d="M0 610 H1280" stroke="' + C.ink + '" stroke-width="4"/><path d="M0 130 H1280" stroke="' + C.ink + '" stroke-width="4"/>');
-    UI.g(svg, Art.walker(5, 120, 188, SKALA.VIEW.peta.ch * 0.5, 900, 40, 0));   // pejalan ambient di tepi atas peta
+    UI.g(svg, Art.walker(5, 120, 198, SKALA.VIEW.peta.ch * 0.5, 900, 40, 0));   // pejalan ambient di tepi atas peta
     S.routeG = UI.g(svg, '');
-    S.pin = UI.g(svg, '<g class="bounce"><path d="M0 0 C-22 -22 -22 -54 0 -54 C22 -54 22 -22 0 0Z" fill="' + C.red + '"' + Art.st(3.5) + '/><circle cy="-36" r="8" fill="#fff"/></g>');
+    S.pin = UI.g(svg, '');
     S.tour = Kit.custSprite(UI.g(svg, ''), 3) || { put: function () { }, pose: function () { } };
     S.arrow = UI.g(svg, '<path d="M0 -24 l-18 24 h12 v16 h12 v-16 h12z" fill="' + C.sun + '"' + Art.st() + '/>');
     S.fx = UI.g(svg, '');
 
     H = Kit.hud(root, {
       onChoice: function () { }, canSpeak: function () { return S.state === 'await'; }, touch: function () { S.idle = 0; },
-      onMenu: function () { UI.menu({ restart: function () { Scenes.go('turis', { level: 5 }); } }); }
+      onMenu: function () { UI.menu({ restart: function () { Scenes.go('turis', { level: 5 }); } }); },
+      strip: function () { return { x: S.pos.x, busy: K.stripBusy(S.pos), rects: wanted() }; }
     });
-    H.coachAvoid = function () {
-      var m = S.mission; if (!m) return null;
-      var texts = (m.options || []).reduce(function (a, o) { return a.concat(o.texts); }, [m.question]);
-      if (m.cards) texts = texts.concat(m.cards.map(function (p) { return Route.NAME[p]; }));
-      return K.coachRects(texts, [m.target.lot], [S.pos]);
-    };
     for (var k in H.btns) H.btns[k].style.display = 'none';
     H.kata.style.left = '1148px'; H.kata.style.width = '120px';   // tombol gerak diganti 3 pilihan arahan
     for (var j = 0; j < 3; j++) (function (j) {
@@ -251,7 +262,7 @@
         sentences: function () { return S.mission.options.map(function (o) { return o.texts.join(' '); }); },
         mission: function () { return S.mission ? { start: S.mission.start, heading: S.mission.heading, target: S.mission.target, pos: S.pos } : null; },
         light: function () { return null; },
-        coachInfo: function () { return H.coachAvoid(); },
+        coachInfo: wanted, signs: K.signRects,
         showCoach: function (t) { H.showCoach(t, true); }
       };
     }
@@ -260,7 +271,7 @@
     if (!S || S.state !== 'await' || document.querySelector('.overlay')) return;
     S.idle += dt;
     if (S.idle > 8 && !S.hintShown && !H.handOn) {
-      S.hintShown = true;
+      S.hintShown = S.helped = true;   // jawabannya ditunjuk tangan: tidak dihitung "benar langsung"
       var b = S.mission.mode === 'cards' ? (S.slot.dir !== S.mission.route.instrs[0].cmd ? S.dirEls.filter(function (x) { return x.dataset.dir === S.mission.route.instrs[0].cmd; })[0] : S.markEls.filter(function (x) { return x.dataset.mark === S.mission.route.instrs[0].at; })[0]) : S.optEls.filter(function (x) { return S.mission.options[+x.dataset.k].ok; })[0];
       var cx = parseFloat(b.style.left) + parseFloat(b.style.width) / 2, ty = parseFloat(b.style.top);
       if (H.handNew) H.showHandAt(cx, ty + 12, 'down'); else H.showHandAt(cx + 40, ty + 48);

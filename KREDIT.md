@@ -83,4 +83,4 @@ Kurir pahlawan (title_hero), lambang (title_emblem), latar dan empat bangunan te
 
 ## Level 5 Turis Tersesat dan peta Kota Pasar (2026-11-02)
 - Seluruh grafik peta Kota Pasar memakai aset yang sama dengan peta Kota Besar (tata letak lain, dicari dengan program; tanpa aset baru). Pejalan ambient memakai sprite pelanggan yang sama.
-- Thumbnail: key art `key_art.png` (lihat bagian aset) dengan judul dan tombol bertulis, ditata lewat tools/thumbnail.html memakai font Nunito (OFL).
+- Thumbnail (`thumbnail-840x472.jpg`): key art `key_art.png` (lihat bagian aset) dengan judul dan tombol bertulis, ditata lewat tools/thumbnail.html memakai font Nunito (OFL).

@@ -45,7 +45,7 @@ window.SENT = {
     { id: 'tl_stop', kind: 'traffic', en: 'stop', idn: 'berhenti (lampu merah)', level: 2, say: 'Stop!' },
     { id: 'tl_wait', kind: 'traffic', en: 'wait', idn: 'tunggu (lampu kuning)', level: 2, say: 'Wait.' },
     { id: 'tl_go', kind: 'traffic', en: 'go', idn: 'jalan (lampu hijau)', level: 2, say: 'Go!' },
-    { id: 'zebra', kind: 'traffic', en: 'zebra cross', idn: 'penyeberangan zebra', level: 2, say: 'zebra cross' },
+    { id: 'zebra', kind: 'traffic', en: 'zebra crossing', idn: 'penyeberangan zebra', level: 2, say: 'zebra crossing' },
     { id: 'tertib', kind: 'traffic', en: 'Kurir Tertib', idn: 'selalu berhenti saat lampu merah', level: 2, say: 'Red means stop!' }
   ]
 };

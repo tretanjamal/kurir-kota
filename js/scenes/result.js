@@ -16,7 +16,7 @@
       stars.push({ g: UI.g(svg, Art.starShape(54, on ? C.sun : '#D6D8E4'), 'translate(' + (500 + i * 140) + ',184) scale(0)'), on: on, x: 500 + i * 140 });
     }
     var coin = U.h('div', 'pill r-coin');
-    coin.innerHTML = '<svg class="r-coin-ico" viewBox="-16 -16 32 32" width="34" height="34"><circle r="13" fill="' + C.sun + '"' + Art.st(3) + '/><text y="6" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="16" fill="' + C.ink + '">$</text></svg><span id="rc">0</span>';
+    coin.innerHTML = '<svg class="r-coin-ico" viewBox="-16 -16 32 32" width="34" height="34">' + Art.coin() + '</svg><span id="rc">0</span>';
     root.appendChild(coin);
     var sub = U.h('div', 'txt', STR.levels.names[level - 1] + (p.time ? '  •  ' + STR.result.time(p.time) : '') + '  •  ' + STR.result.msg[Math.max(0, Math.min(3, p.stars))]);
     sub.classList.add('r-sub');
@@ -30,7 +30,8 @@
     var focus = [null, 'dir', 'place', 'pos', 'pos', 'dir'][level];   // jenis keterampilan inti level ini tampil lebih dulu
     function inFocus(k) { var g = gl(k); return g && g.kind === focus ? 0 : 1; }
     ids.sort(function (x, y) { return inFocus(x) - inFocus(y); });   // sort stabil: urutan glosarium tetap di dalam kelompok
-    var mastered = ids.filter(function (k) { return p.run[k].first > 0 && gl(k); });
+    var mastered = ids.filter(function (k) { var r = p.run[k]; return r.first > 0 && gl(k) && statusOf(r.first, r.ok, r.wrong) !== 'practice'; });   // sejalan dengan kolom Status di Catatan Kurir
+    if (level === 5 && statusOf(p.tally.first, p.tally.ok, p.tally.wrong) === 'practice') mastered = [];
     if (!mastered.length) L.innerHTML += '<div class="r-none">' + STR.result.none + '</div>';
     (level === 5 ? mastered.slice(0, 1) : mastered.slice(0, 4)).forEach(function (k) {
       var g = gl(k), row = U.h('div', 'r-row');
@@ -57,9 +58,9 @@
     ids = ids.slice().sort(function (x, y) { return p.run[y].wrong - p.run[x].wrong; });   // keterampilan yang perlu latihan tampil sendiri, bukan tercampur di "Lainnya"
     var shown = ids.slice(0, 3), rest = ids.slice(3), rows = '';
     if (level === 5) {   // peran terbalik: ringkas jadi "memilih arahan" dan "kiri/kanan" (bukan menyimak per kata)
-      var ta = { first: 0, ok: 0, wrong: 0 }, tl = { first: 0, ok: 0, wrong: 0 };
-      ids.forEach(function (k) { var t = (k === 'left' || k === 'right') ? tl : ta; t.first += p.run[k].first; t.ok += p.run[k].ok; t.wrong += p.run[k].wrong; });
-      rows += row(STR.turis.skill, ta.first + tl.first, ta.ok + tl.ok, ta.wrong + tl.wrong);
+      var tl = { first: 0, ok: 0, wrong: 0 };
+      ids.forEach(function (k) { if (k !== 'left' && k !== 'right') return; var t = tl; t.first += p.run[k].first; t.ok += p.run[k].ok; t.wrong += p.run[k].wrong; });
+      rows += row(STR.turis.skill, p.tally.first, p.tally.ok, p.tally.wrong);   // per turis
       if (tl.ok + tl.wrong) rows += row(STR.turis.skillLR, tl.first, tl.ok, tl.wrong);
       shown = []; rest = [];
     }
